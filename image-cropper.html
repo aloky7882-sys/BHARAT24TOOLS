@@ -3,462 +3,381 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Image Cropper - Bharat24Tools</title>
-    
-    <!-- FontAwesome & Google Fonts -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Cropper.js CSS (Reliable CDN) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.css">
-
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#0d6efd">
+    <title>Image Cropper - Crop, Rotate & Flip Photos Online Free | Bharat24Tools</title>
+    <meta name="description" content="Free online image cropper. Crop photos to any size or ratio (1:1, 4:3, 16:9, 9:16), rotate, flip and straighten. Works in your browser, nothing is uploaded. Download JPG, PNG or WebP.">
+    <meta name="keywords" content="image cropper, crop image online, crop photo, rotate image, flip image, crop to 1:1, crop to 16:9, passport photo crop">
+    <meta name="author" content="Alok">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://aloky7882-sys.github.io/BHARAT24TOOLS/image-cropper.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://aloky7882-sys.github.io/BHARAT24TOOLS/image-cropper.html">
+    <meta property="og:title" content="Image Cropper - Crop, Rotate & Flip | Bharat24Tools">
+    <meta property="og:description" content="Crop photos to any size or ratio, rotate and flip. Free, private, in your browser.">
+    <meta property="og:image" content="https://aloky7882-sys.github.io/BHARAT24TOOLS/preview.png">
+    <meta property="og:site_name" content="Bharat24Tools">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Image Cropper",
+        "url": "https://aloky7882-sys.github.io/BHARAT24TOOLS/image-cropper.html",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web Browser",
+        "description": "Crop, rotate, flip and straighten photos in your browser. Choose a free or fixed aspect ratio and download JPG, PNG or WebP.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+    }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --bg-dark: #0f172a;
-            --bg-card: #1e293b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
-        }
-
-        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
-        
-        body { 
-            min-height: 100vh; 
-            background: var(--bg-dark); 
-            color: var(--text-main); 
-            display: flex; 
-            flex-direction: column; 
-        }
-        
-        /* Header */
-        header { 
-            width: 100%; 
-            background: rgba(30, 41, 59, 0.9);
-            backdrop-filter: blur(10px);
-            padding: 15px 30px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        header a { color: var(--text-muted); text-decoration: none; font-weight: 500; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
-        header a:hover { color: var(--primary); }
-        .brand { font-weight: 700; font-size: 1.2rem; color: var(--primary); display:flex; align-items:center; gap:8px; }
-        
-        /* Main Layout */
-        main { 
-            width: 100%; 
-            max-width: 1400px; 
-            margin: 0 auto; 
-            padding: 30px 20px; 
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Upload Area */
-        .upload-container {
-            max-width: 800px;
-            margin: 50px auto;
-            width: 100%;
-        }
-        .upload-zone { 
-            border: 2px dashed var(--primary); 
-            border-radius: 16px; 
-            padding: 60px 20px; 
-            text-align: center; 
-            cursor: pointer; 
-            transition: all 0.3s; 
-            background: rgba(59, 130, 246, 0.05); 
-        }
-        .upload-zone.dragover { background: rgba(59, 130, 246, 0.2); transform: scale(1.02); }
-        .upload-zone input { display: none; }
-        .upload-zone i { font-size: 3.5rem; color: var(--primary); margin-bottom: 20px; }
-        .upload-zone h2 { font-size: 1.8rem; margin-bottom: 10px; }
-        .upload-zone p { color: var(--text-muted); font-size: 1rem; }
-        .upload-btn {
-            margin-top: 20px;
-            background: var(--primary);
-            color: white;
-            padding: 12px 30px;
-            border-radius: 8px;
-            font-weight: 600;
-            display: inline-block;
-            transition: 0.2s;
-        }
-        .upload-zone:hover .upload-btn { background: var(--primary-hover); }
-
-        /* Editor Layout (Grid for Desktop, Stack for Mobile) */
-        .editor-wrapper { display: none; width: 100%; }
-        .editor-layout {
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 20px;
-            align-items: start;
-        }
-
-        /* Image Workspace (CRITICAL: No display flex here to avoid Cropper bugs) */
-        .workspace {
-            background: #000;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            overflow: hidden;
-            width: 100%;
-            height: 65vh; /* Fixed height for desktop */
-        }
-        
-        #imageToCrop {
-            display: block;
-            max-width: 100%;
-        }
-
-        /* Toolbar Panel */
-        .tool-panel {
-            background: var(--bg-card);
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .panel-section h3 {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 12px;
-            font-weight: 600;
-        }
-
-        /* Buttons */
-        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn-tool {
-            background: var(--bg-dark); border: 1px solid var(--border); color: var(--text-main);
-            padding: 10px; border-radius: 8px; cursor: pointer; flex: 1; min-width: 60px;
-            font-size: 0.9rem; font-weight: 500; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px;
-        }
-        .btn-tool:hover, .btn-tool.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        
-        .btn-icon-only { flex: none; width: 45px; height: 45px; padding: 0; }
-
-        /* Zoom Slider */
-        .slider-container {
-            display: flex; align-items: center; gap: 15px;
-        }
-        input[type=range] {
-            flex: 1; -webkit-appearance: none; background: transparent; height: 6px; border-radius: 5px;
-            background: var(--border); outline: none;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-            background: var(--primary); cursor: pointer; transition: 0.2s;
-        }
-
-        /* Select Dropdown */
-        select {
-            width: 100%; padding: 12px; border-radius: 8px; background: var(--bg-dark);
-            border: 1px solid var(--border); color: white; font-family: inherit; font-size: 0.9rem;
-            outline: none; cursor: pointer;
-        }
-
-        /* Action Buttons */
-        .action-row { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-        .btn-action {
-            width: 100%; padding: 15px; border-radius: 8px; border: none;
-            font-size: 1rem; font-weight: 600; cursor: pointer;
-            display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s;
-        }
-        .btn-download { background: var(--primary); color: #fff; }
-        .btn-download:hover { background: var(--primary-hover); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3); }
-        .btn-reset { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
-        .btn-reset:hover { background: #ef4444; color: white; }
-
-        /* Cropper Overrides */
-        .cropper-view-box { outline: 2px solid var(--primary); outline-color: var(--primary); }
-        .cropper-point { background-color: var(--primary); width: 12px; height: 12px; }
-        .cropper-line { background-color: var(--primary); }
-
-        /* Responsive */
-        @media (max-width: 900px) {
-            .editor-layout { grid-template-columns: 1fr; }
-            .workspace { height: 50vh; }
-            .tool-panel { padding: 15px; }
-        }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',system-ui,-apple-system,'Segoe UI','Nirmala UI',Arial,sans-serif; }
+        [hidden] { display:none !important; }
+        body { min-height:100vh; background:linear-gradient(135deg,#0f0f1e 0%,#16213e 50%,#0b3a6b 100%); padding:30px 16px 60px; color:#e0e7ff; overflow-x:clip; }
+        header { background:rgba(15,15,30,.95); padding:16px 24px; display:flex; align-items:center; gap:20px; border-bottom:2px solid rgba(59,130,246,.35); position:sticky; top:0; z-index:100; margin:-30px -16px 30px; }
+        header a { color:#cbd5e1; text-decoration:none; font-weight:600; padding:8px 12px; border-radius:6px; transition:.3s; }
+        header a:hover { color:#60a5fa; background:rgba(59,130,246,.12); }
+        .brand { font-weight:800; font-size:1.3rem; color:#93c5fd; flex:1; }
+        main { max-width:1100px; margin:0 auto; }
+        h1 { font-size:2rem; text-align:center; margin-bottom:8px; font-weight:800; }
+        .subtitle { text-align:center; color:#a5b4fc; margin-bottom:24px; font-size:.95rem; }
+        .ic { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+        .upload { max-width:640px; margin:0 auto; border:3px dashed rgba(59,130,246,.6); border-radius:18px; padding:56px 24px; text-align:center; cursor:pointer; transition:.3s; background:rgba(59,130,246,.05); }
+        .upload:hover,.upload.active { border-color:#3b82f6; background:rgba(59,130,246,.14); transform:translateY(-2px); }
+        .upload .big { font-size:3.2rem; margin-bottom:10px; } .upload p { color:#cbd5e1; margin:6px 0; font-size:.92rem; }
+        .hl { color:#e0e7ff; font-weight:700; }
+        .badges { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+        .badge { background:rgba(59,130,246,.16); color:#93c5fd; padding:5px 12px; border-radius:20px; font-size:.72rem; font-weight:600; }
+        input[type=file] { display:none; }
+        .editor { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:20px; align-items:start; }
+        .stage-wrap { background:rgba(15,15,30,.85); border:1px solid rgba(59,130,246,.3); border-radius:16px; padding:10px; }
+        .stage { position:relative; width:100%; height:min(68vh,640px); min-height:320px; border-radius:10px; overflow:hidden; background:#0a0a14; }
+        #view { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:default; display:block; }
+        .hint { color:#a5b4fc; font-size:.76rem; text-align:center; margin-top:8px; }
+        .panel { background:rgba(24,30,60,.92); border:1px solid rgba(59,130,246,.3); border-radius:16px; padding:18px; }
+        .sec { font-size:.72rem; font-weight:700; letter-spacing:1px; color:#93c5fd; text-transform:uppercase; margin:16px 0 8px; } .sec:first-child { margin-top:0; }
+        .grid { display:grid; gap:8px; } .g4 { grid-template-columns:repeat(4,1fr); } .g3 { grid-template-columns:repeat(3,1fr); }
+        .btn { background:rgba(15,15,30,.7); border:1px solid rgba(59,130,246,.35); color:#e0e7ff; border-radius:10px; padding:10px 4px; cursor:pointer; font-weight:600; font-size:.82rem; display:flex; align-items:center; justify-content:center; gap:6px; transition:.15s; min-height:42px; }
+        .btn:hover { background:rgba(59,130,246,.22); }
+        .btn.on { background:#2563eb; border-color:#3b82f6; color:#fff; }
+        .row { display:flex; align-items:center; gap:10px; }
+        input[type=range] { flex:1; accent-color:#3b82f6; min-width:0; }
+        .val { min-width:48px; text-align:right; font-size:.8rem; color:#cbd5e1; font-variant-numeric:tabular-nums; }
+        .num { width:100%; padding:9px 10px; background:rgba(15,15,30,.85); border:1px solid rgba(59,130,246,.35); border-radius:8px; color:#e0e7ff; font-size:.9rem; }
+        .num:focus,.sel:focus { outline:none; border-color:#3b82f6; }
+        .lab { font-size:.72rem; color:#a5b4fc; display:block; margin-bottom:4px; }
+        .sel { width:100%; padding:11px 12px; background:rgba(15,15,30,.85); border:1px solid rgba(59,130,246,.35); border-radius:10px; color:#e0e7ff; font-size:.9rem; } .sel option { background:#1e1b4b; }
+        .info { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(59,130,246,.1); font-size:.78rem; color:#bfdbfe; line-height:1.6; }
+        .primary { width:100%; margin-top:14px; padding:15px; border:none; border-radius:12px; background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; font-weight:700; font-size:1.02rem; cursor:pointer; transition:.25s; }
+        .primary:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(59,130,246,.4); }
+        .danger { width:100%; margin-top:10px; padding:12px; border:1px solid #ef4444; background:rgba(239,68,68,.1); color:#fca5a5; border-radius:12px; font-weight:700; cursor:pointer; }
+        .danger:hover { background:rgba(239,68,68,.2); }
+        .status { margin-top:14px; padding:12px 14px; border-radius:12px; text-align:center; font-weight:600; font-size:.86rem; white-space:pre-line; display:none; max-width:640px; margin-left:auto; margin-right:auto; }
+        .status.error { display:block; background:rgba(239,68,68,.2); color:#fca5a5; } .status.success { display:block; background:rgba(34,197,94,.2); color:#86efac; } .status.info { display:block; background:rgba(251,191,36,.15); color:#fde68a; }
+        .tips { max-width:860px; margin:26px auto 0; background:rgba(59,130,246,.08); border-left:4px solid #3b82f6; padding:16px 18px; border-radius:10px; font-size:.84rem; color:#bfdbfe; line-height:1.7; }
+        .tips strong { color:#fff; } .tips ul { margin:6px 0 0 18px; }
+        @media(max-width:880px) { .editor { grid-template-columns:1fr; } .stage { height:58vh; } h1 { font-size:1.6rem; } }
     </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-rl" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></symbol>
+<symbol id="i-rr" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+<symbol id="i-fh" viewBox="0 0 24 24"><path d="M12 3v18M8 7 3 12l5 5V7zM16 7l5 5-5 5V7z"/></symbol>
+<symbol id="i-fv" viewBox="0 0 24 24"><path d="M3 12h18M7 8l5-5 5 5H7zM7 16l5 5 5-5H7z"/></symbol>
+</defs></svg>
+<header><a href="index.html">← Back</a><div class="brand">⚡ Bharat24Tools</div></header>
+<main>
+    <h1>✂️ Image Cropper</h1>
+    <p class="subtitle">Photo ko kisi bhi size ya ratio me crop karo, ghumao, flip karo — sab kuch aapke browser me, kuch upload nahi hota</p>
 
-    <header>
-        <a href="index.html"><i class="fas fa-arrow-left"></i> Back</a>
-        <div class="brand"><i class="fas fa-bolt"></i> Bharat24Tools</div>
-    </header>
+    <div class="upload" id="upload">
+        <div class="big">🖼️</div>
+        <p><span class="hl">Click karo, Drag karo ya Ctrl+V se paste karo</span></p>
+        <p>JPG, PNG, WebP, BMP, GIF</p>
+        <div class="badges"><span class="badge">🔒 Photo upload nahi hoti</span><span class="badge">📐 1:1, 4:3, 16:9, 9:16 ya Free</span><span class="badge">🔄 Rotate &amp; Flip</span></div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
 
-    <main>
-        <!-- Upload Section -->
-        <div class="upload-container" id="uploadContainer">
-            <div class="upload-zone" id="uploadZone">
-                <i class="fas fa-cloud-upload-alt"></i>
-                <h2>Drag & Drop Image Here</h2>
-                <p>or click to browse from your device (Max 20MB)</p>
-                <div class="upload-btn">Select Image</div>
-                <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp">
-            </div>
+    <div class="editor" id="editor" hidden>
+        <div>
+            <div class="stage-wrap"><div class="stage" id="stage"><canvas id="view"></canvas></div>
+                <div class="hint">Box ko kheencho (move), kinaaron se resize karo. Zoom: mouse wheel ya slider. Photo khisakne ke liye box ke bahar kheencho.</div></div>
         </div>
-
-        <!-- Editor Section -->
-        <div class="editor-wrapper" id="editorWrapper">
-            <div class="editor-layout">
-                
-                <!-- Image Area -->
-                <div class="workspace">
-                    <img id="imageToCrop" src="" alt="To Crop">
-                </div>
-
-                <!-- Tool Panel -->
-                <div class="tool-panel">
-                    
-                    <!-- Aspect Ratio -->
-                    <div class="panel-section">
-                        <h3>Aspect Ratio</h3>
-                        <div class="btn-group">
-                            <button class="btn-tool active" data-ratio="NaN">Free</button>
-                            <button class="btn-tool" data-ratio="1">1:1</button>
-                            <button class="btn-tool" data-ratio="1.777">16:9</button>
-                            <button class="btn-tool" data-ratio="1.333">4:3</button>
-                            <button class="btn-tool" data-ratio="0.562">9:16</button>
-                        </div>
-                    </div>
-
-                    <!-- Rotate & Flip -->
-                    <div class="panel-section">
-                        <h3>Transform</h3>
-                        <div class="btn-group">
-                            <button class="btn-tool" onclick="rotateImage(90)"><i class="fas fa-undo"></i> L</button>
-                            <button class="btn-tool" onclick="rotateImage(-90)"><i class="fas fa-redo"></i> R</button>
-                            <button class="btn-tool btn-icon-only" onclick="flipImage('h')" title="Flip Horizontal"><i class="fas fa-arrows-alt-h"></i></button>
-                            <button class="btn-tool btn-icon-only" onclick="flipImage('v')" title="Flip Vertical"><i class="fas fa-arrows-alt-v"></i></button>
-                        </div>
-                    </div>
-
-                    <!-- Zoom -->
-                    <div class="panel-section">
-                        <h3>Zoom</h3>
-                        <div class="slider-container">
-                            <i class="fas fa-search-minus" style="color:var(--text-muted);"></i>
-                            <input type="range" id="zoomSlider" min="0.1" max="3" step="0.01" value="1">
-                            <i class="fas fa-search-plus" style="color:var(--text-muted);"></i>
-                        </div>
-                    </div>
-
-                    <!-- Download Format -->
-                    <div class="panel-section">
-                        <h3>Download Format</h3>
-                        <select id="formatSelect">
-                            <option value="image/jpeg">JPEG (Smaller Size)</option>
-                            <option value="image/png">PNG (Transparent/Lossless)</option>
-                            <option value="image/webp">WEBP (Best Quality)</option>
-                        </select>
-                    </div>
-
-                    <!-- Actions -->
-                    <div class="action-row">
-                        <button class="btn-action btn-download" id="downloadBtn"><i class="fas fa-download"></i> Crop & Download</button>
-                        <button class="btn-action btn-reset" id="resetBtn"><i class="fas fa-times"></i> Start Over</button>
-                    </div>
-
-                </div>
+        <div class="panel">
+            <div class="sec">Aspect Ratio</div>
+            <div class="grid g3" id="ratios">
+                <button class="btn on" data-r="0" type="button">Free</button><button class="btn" data-r="1" type="button">1:1</button><button class="btn" data-r="1.7778" type="button">16:9</button>
+                <button class="btn" data-r="1.3333" type="button">4:3</button><button class="btn" data-r="0.75" type="button">3:4</button><button class="btn" data-r="0.5625" type="button">9:16</button>
+                <button class="btn" data-r="orig" type="button" style="grid-column:1 / -1">Original ratio</button>
             </div>
+            <div class="sec">Transform</div>
+            <div class="grid g4">
+                <button class="btn" id="rotL" type="button" title="Left ghumao (90°)"><svg class="ic"><use href="#i-rl"/></svg></button>
+                <button class="btn" id="rotR" type="button" title="Right ghumao (90°)"><svg class="ic"><use href="#i-rr"/></svg></button>
+                <button class="btn" id="flipH" type="button" title="Left-Right flip"><svg class="ic"><use href="#i-fh"/></svg></button>
+                <button class="btn" id="flipV" type="button" title="Up-Down flip"><svg class="ic"><use href="#i-fv"/></svg></button>
+            </div>
+            <div class="sec">Straighten (tedhapan)</div>
+            <div class="row"><input type="range" id="angle" min="-30" max="30" step="0.5" value="0"><span class="val" id="angleVal">0°</span></div>
+            <div class="sec">Zoom</div>
+            <div class="row"><input type="range" id="zoom" min="1" max="6" step="0.05" value="1"><span class="val" id="zoomVal">100%</span></div>
+            <div class="sec">Crop size (pixels)</div>
+            <div class="grid" style="grid-template-columns:1fr 1fr"><div><label class="lab" for="cw">Width</label><input class="num" id="cw" type="number" min="1" inputmode="numeric"></div><div><label class="lab" for="ch">Height</label><input class="num" id="ch" type="number" min="1" inputmode="numeric"></div></div>
+            <div class="grid g3" style="margin-top:8px"><button class="btn" id="fullBtn" type="button">Poori image</button><button class="btn" id="centerBtn" type="button">Center</button><button class="btn" id="resetBtn" type="button">Reset</button></div>
+            <div class="sec">Download Format</div>
+            <select class="sel" id="fmt"><option value="jpeg">JPEG (Smaller Size)</option><option value="png">PNG (Best Quality)</option><option value="webp">WebP (Modern, Small)</option></select>
+            <div id="qWrap" style="margin-top:10px"><label class="lab" for="quality">Quality</label><div class="row"><input type="range" id="quality" min="40" max="100" value="92"><span class="val" id="qVal">92%</span></div></div>
+            <div class="info" id="info">-</div>
+            <button class="primary" id="dlBtn" type="button">✂️ Crop &amp; Download</button>
+            <button class="danger" id="againBtn" type="button">Start Over</button>
         </div>
-    </main>
+    </div>
+    <div class="status" id="status"></div>
 
-    <!-- Cropper.js Script -->
-    <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.1/dist/cropper.min.js"></script>
+    <div class="tips"><strong>💡 Tips:</strong>
+        <ul>
+            <li>Passport / ID photo ke liye <b>1:1</b> ya <b>3:4</b> chuno, phir <b>Crop size</b> me exact pixels likho (jaise 413 × 531).</li>
+            <li>Photo tedhi ho to <b>Straighten</b> slider se seedhi karo, phir crop karo.</li>
+            <li>Chhoti file chahiye to <b>JPEG</b> ya <b>WebP</b> chuno aur Quality kam karo. Transparent PNG ke liye <b>PNG</b> chuno.</li>
+        </ul>
+    </div>
+</main>
+<script>
+(function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const view = $('view'), vctx = view.getContext('2d'), stage = $('stage');
+const S = { img: null, name: 'image', rot: 0, fx: false, fy: false, angle: 0, work: null, crop: { x: 0, y: 0, w: 1, h: 1 }, ratio: 0, zoom: 1, ox: 0, oy: 0, fit: 1, drag: null, est: 0 };
+const MAXSIDE = 8000;
+function status(msg, type) { const s = $('status'); if (!msg) { s.className = 'status'; s.textContent = ''; return; } s.textContent = msg; s.className = 'status ' + type; }
 
-    <script>
-        const uploadContainer = document.getElementById('uploadContainer');
-        const uploadZone = document.getElementById('uploadZone');
-        const fileInput = document.getElementById('fileInput');
-        const editorWrapper = document.getElementById('editorWrapper');
-        const imageToCrop = document.getElementById('imageToCrop');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const ratioBtns = document.querySelectorAll('[data-ratio]');
-        const zoomSlider = document.getElementById('zoomSlider');
-        const formatSelect = document.getElementById('formatSelect');
+// ---------- loading ----------
+const upload = $('upload'), input = $('fileInput');
+upload.addEventListener('click', () => input.click());
+upload.addEventListener('dragover', e => { e.preventDefault(); upload.classList.add('active'); });
+upload.addEventListener('dragleave', () => upload.classList.remove('active'));
+upload.addEventListener('drop', e => { e.preventDefault(); upload.classList.remove('active'); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); });
+input.addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) load(f); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData && e.clipboardData.files || [])].find(x => x.type.startsWith('image/')); if (f) load(f); });
 
-        let cropper = null;
-        const MAX_SIZE = 20 * 1024 * 1024;
+async function load(file) {
+    if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|bmp|gif)$/i.test(file.name)) { status('❌ Ye image file nahi hai', 'error'); return; }
+    if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) { status('❌ HEIC photo hai. Pehle "HEIC to JPG" tool se JPG banao.', 'error'); return; }
+    if (file.size > 20 * 1024 * 1024) { status('❌ File 20MB se badi hai.', 'error'); return; }
+    status('');
+    try {
+        let bmp;
+        try { bmp = await createImageBitmap(file); }                      // keeps the camera orientation (EXIF)
+        catch (e) { bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+        let w = bmp.width, h = bmp.height; if (!w || !h) throw new Error('empty');
+        const k = Math.min(1, MAXSIDE / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        S.img = c; S.name = file.name.replace(/\.[^.]+$/, '') || 'image';
+        S.rot = 0; S.fx = false; S.fy = false; S.angle = 0; S.ratio = 0; S.zoom = 1;
+        $('angle').value = 0; $('zoom').value = 1; setRatioUI('0');
+        upload.hidden = true; $('editor').hidden = false;
+        if (k < 1) status('ℹ️ Bahut badi photo thi, ' + c.width + '×' + c.height + ' tak chhoti ki gayi.', 'info');
+        build(true);
+    } catch (err) { console.error(err); status('❌ Image khul nahi saki. Dusri file try karo.', 'error'); }
+}
 
-        // --- 1. Upload Logic ---
-        uploadZone.addEventListener('click', () => fileInput.click());
-        
-        uploadZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadZone.classList.add('dragover');
-        });
-        
-        uploadZone.addEventListener('dragleave', () => {
-            uploadZone.classList.remove('dragover');
-        });
-        
-        uploadZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadZone.classList.remove('dragover');
-            if (e.dataTransfer.files.length > 0) {
-                handleFile(e.dataTransfer.files[0]);
-            }
-        });
+// ---------- working image = source + rotate/flip/straighten ----------
+function build(resetCrop) {
+    const src = S.img, q = S.rot % 180 !== 0;
+    const w0 = q ? src.height : src.width, h0 = q ? src.width : src.height;
+    const base = document.createElement('canvas'); base.width = w0; base.height = h0;
+    const g = base.getContext('2d'); g.translate(w0 / 2, h0 / 2); g.rotate(S.rot * Math.PI / 180); g.scale(S.fx ? -1 : 1, S.fy ? -1 : 1); g.drawImage(src, -src.width / 2, -src.height / 2);
+    let work = base;
+    if (S.angle) {
+        const t = S.angle * Math.PI / 180, c = Math.abs(Math.cos(t)), s = Math.abs(Math.sin(t));
+        const W = Math.ceil(w0 * c + h0 * s), H = Math.ceil(w0 * s + h0 * c);
+        work = document.createElement('canvas'); work.width = W; work.height = H;
+        const g2 = work.getContext('2d'); g2.translate(W / 2, H / 2); g2.rotate(t); g2.drawImage(base, -w0 / 2, -h0 / 2);
+    }
+    S.work = work;
+    if (resetCrop) fullCrop(); else clampCrop();
+    fitView(); draw(); syncUI();
+}
+function fullCrop() {
+    const W = S.work.width, H = S.work.height; let w = W, h = H;
+    if (S.ratio) { if (W / H > S.ratio) w = H * S.ratio; else h = W / S.ratio; }
+    S.crop = { x: (W - w) / 2, y: (H - h) / 2, w, h };
+}
+function clampCrop() {
+    const W = S.work.width, H = S.work.height, c = S.crop;
+    c.w = Math.max(8, Math.min(W, c.w)); c.h = Math.max(8, Math.min(H, c.h));
+    c.x = Math.max(0, Math.min(W - c.w, c.x)); c.y = Math.max(0, Math.min(H - c.h, c.y));
+}
 
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) handleFile(e.target.files[0]);
-        });
+// ---------- view ----------
+function resize() {
+    const r = stage.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+    view.width = Math.max(10, Math.round(r.width * d)); view.height = Math.max(10, Math.round(r.height * d)); S.dpr = d;
+    if (S.work) { fitView(); draw(); }
+}
+function fitView() {
+    const vw = view.width, vh = view.height, pad = 24 * (S.dpr || 1);
+    S.fit = Math.min((vw - pad * 2) / S.work.width, (vh - pad * 2) / S.work.height);
+    const sc = S.fit * S.zoom;
+    if (S.zoom === 1) { S.ox = (vw - S.work.width * sc) / 2; S.oy = (vh - S.work.height * sc) / 2; }
+    clampPan();
+}
+function clampPan() {
+    const sc = S.fit * S.zoom, vw = view.width, vh = view.height, iw = S.work.width * sc, ih = S.work.height * sc, m = 60 * (S.dpr || 1);
+    S.ox = iw <= vw ? (vw - iw) / 2 : Math.min(m, Math.max(vw - iw - m, S.ox));
+    S.oy = ih <= vh ? (vh - ih) / 2 : Math.min(m, Math.max(vh - ih - m, S.oy));
+}
+const toView = (x, y) => [S.ox + x * S.fit * S.zoom, S.oy + y * S.fit * S.zoom];
+const toWork = (vx, vy) => [(vx - S.ox) / (S.fit * S.zoom), (vy - S.oy) / (S.fit * S.zoom)];
+function draw() {
+    if (!S.work) return;
+    const vw = view.width, vh = view.height, sc = S.fit * S.zoom, d = S.dpr || 1;
+    vctx.clearRect(0, 0, vw, vh);
+    // checkerboard under the picture (shows transparent / straighten corners)
+    const x0 = S.ox, y0 = S.oy, iw = S.work.width * sc, ih = S.work.height * sc;
+    vctx.save(); vctx.beginPath(); vctx.rect(x0, y0, iw, ih); vctx.clip();
+    const sq = 10 * d; for (let y = 0; y < ih; y += sq) for (let x = 0; x < iw; x += sq) { vctx.fillStyle = ((x / sq + y / sq) & 1) ? '#2a2f45' : '#363c58'; vctx.fillRect(x0 + x, y0 + y, sq, sq); }
+    vctx.restore();
+    vctx.imageSmoothingQuality = 'high'; vctx.drawImage(S.work, x0, y0, iw, ih);
+    const c = S.crop, [cx, cy] = toView(c.x, c.y), cw = c.w * sc, chh = c.h * sc;
+    vctx.fillStyle = 'rgba(0,0,0,.58)';                                   // dim everything outside the crop box
+    vctx.beginPath(); vctx.rect(0, 0, vw, vh); vctx.rect(cx, cy, cw, chh); vctx.fill('evenodd');
+    vctx.strokeStyle = '#fff'; vctx.lineWidth = 1.5 * d; vctx.strokeRect(cx, cy, cw, chh);
+    vctx.strokeStyle = 'rgba(255,255,255,.35)'; vctx.lineWidth = d;           // rule-of-thirds grid
+    vctx.beginPath(); for (let i = 1; i < 3; i++) { vctx.moveTo(cx + cw * i / 3, cy); vctx.lineTo(cx + cw * i / 3, cy + chh); vctx.moveTo(cx, cy + chh * i / 3); vctx.lineTo(cx + cw, cy + chh * i / 3); } vctx.stroke();
+    const hs = 8 * d; vctx.fillStyle = '#3b82f6'; vctx.strokeStyle = '#fff'; vctx.lineWidth = 1.5 * d;
+    handles(cx, cy, cw, chh).forEach(h => { vctx.beginPath(); vctx.rect(h.x - hs, h.y - hs, hs * 2, hs * 2); vctx.fill(); vctx.stroke(); });
+}
+function handles(cx, cy, cw, chh) {
+    const mx = cx + cw / 2, my = cy + chh / 2, r = cx + cw, b = cy + chh;
+    return [{ n: 'nw', x: cx, y: cy }, { n: 'n', x: mx, y: cy }, { n: 'ne', x: r, y: cy }, { n: 'e', x: r, y: my }, { n: 'se', x: r, y: b }, { n: 's', x: mx, y: b }, { n: 'sw', x: cx, y: b }, { n: 'w', x: cx, y: my }];
+}
 
-        // --- 2. File Processing ---
-        function handleFile(file) {
-            if (!file.type.startsWith('image/')) {
-                alert('Please select a valid image file (JPEG, PNG, WEBP).');
-                return;
-            }
-            if (file.size > MAX_SIZE) {
-                alert('File is too large. Max limit is 20MB.');
-                return;
-            }
+// ---------- pointer interaction ----------
+const CUR = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', move: 'move', pan: 'grab' };
+function hit(px, py) {
+    const sc = S.fit * S.zoom, c = S.crop, [cx, cy] = toView(c.x, c.y), cw = c.w * sc, chh = c.h * sc, d = S.dpr || 1, rad = (window.matchMedia('(pointer:coarse)').matches ? 22 : 14) * d;
+    for (const h of handles(cx, cy, cw, chh)) if (Math.abs(px - h.x) <= rad && Math.abs(py - h.y) <= rad) return h.n;
+    if (px > cx && px < cx + cw && py > cy && py < cy + chh) return 'move';
+    return 'pan';
+}
+function pos(e) { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) * view.width / r.width, (e.clientY - r.top) * view.height / r.height]; }
+view.addEventListener('pointerdown', e => {
+    if (!S.work) return; const [px, py] = pos(e), k = hit(px, py);
+    S.drag = { k, px, py, crop: { ...S.crop }, ox: S.ox, oy: S.oy }; view.setPointerCapture(e.pointerId); e.preventDefault();
+});
+view.addEventListener('pointermove', e => {
+    if (!S.work) return; const [px, py] = pos(e);
+    if (!S.drag) { view.style.cursor = CUR[hit(px, py)]; return; }
+    const D = S.drag, sc = S.fit * S.zoom, dx = (px - D.px) / sc, dy = (py - D.py) / sc;
+    if (D.k === 'pan') { S.ox = D.ox + (px - D.px); S.oy = D.oy + (py - D.py); clampPan(); view.style.cursor = 'grabbing'; }
+    else if (D.k === 'move') { S.crop.x = D.crop.x + dx; S.crop.y = D.crop.y + dy; clampCrop(); }
+    else resizeCrop(D, dx, dy);
+    draw(); syncUI(true);
+});
+const endDrag = () => { if (S.drag) { S.drag = null; estimate(); } };
+view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
+view.addEventListener('wheel', e => { if (!S.work) return; e.preventDefault(); const [px, py] = pos(e); zoomAt(S.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), px, py); }, { passive: false });
+function resizeCrop(D, dx, dy) {
+    const W = S.work.width, H = S.work.height, o = D.crop, k = D.k, MIN = 8;
+    let l = o.x, t = o.y, r = o.x + o.w, b = o.y + o.h;
+    if (k.includes('w')) l = Math.min(r - MIN, Math.max(0, o.x + dx));
+    if (k.includes('e')) r = Math.max(l + MIN, Math.min(W, o.x + o.w + dx));
+    if (k.includes('n')) t = Math.min(b - MIN, Math.max(0, o.y + dy));
+    if (k.includes('s')) b = Math.max(t + MIN, Math.min(H, o.y + o.h + dy));
+    if (S.ratio) {                                                    // keep the ratio: the opposite side stays where it is
+        let w = r - l, h = b - t;
+        if (k.length === 2) { if (w / h > S.ratio) w = h * S.ratio; else h = w / S.ratio; }
+        else if (k === 'n' || k === 's') w = h * S.ratio; else h = w / S.ratio;
+        const sx = Math.min(1, (k.includes('w') ? o.x + o.w : (k.includes('e') ? W - o.x : Math.min(o.x + o.w / 2, W - o.x - o.w / 2) * 2)) / w || 1);
+        let fw = w, fh = h;
+        const maxW = k.includes('w') ? o.x + o.w : (k.includes('e') ? W - o.x : 2 * Math.min(o.x + o.w / 2, W - o.x - o.w / 2));
+        const maxH = k.includes('n') ? o.y + o.h : (k.includes('s') ? H - o.y : 2 * Math.min(o.y + o.h / 2, H - o.y - o.h / 2));
+        const f = Math.min(1, maxW / fw, maxH / fh); fw *= f; fh *= f;
+        if (k.includes('w')) l = (o.x + o.w) - fw; else if (k.includes('e')) l = o.x; else l = o.x + o.w / 2 - fw / 2;
+        if (k.includes('n')) t = (o.y + o.h) - fh; else if (k.includes('s')) t = o.y; else t = o.y + o.h / 2 - fh / 2;
+        r = l + fw; b = t + fh;
+    }
+    S.crop = { x: l, y: t, w: r - l, h: b - t };
+}
+function zoomAt(z, px, py) {
+    z = Math.max(1, Math.min(6, z)); const [wx, wy] = toWork(px, py); S.zoom = z;
+    const sc = S.fit * z; S.ox = px - wx * sc; S.oy = py - wy * sc; clampPan(); $('zoom').value = z; $('zoomVal').textContent = Math.round(z * 100) + '%'; draw();
+}
+$('zoom').addEventListener('input', e => { if (S.work) zoomAt(+e.target.value, view.width / 2, view.height / 2); });
 
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                imageToCrop.src = e.target.result;
+// ---------- controls ----------
+function setRatioUI(r) { document.querySelectorAll('#ratios .btn').forEach(b => b.classList.toggle('on', b.dataset.r === r)); }
+document.querySelectorAll('#ratios .btn').forEach(b => b.addEventListener('click', () => {
+    if (!S.work) return; let r = b.dataset.r; setRatioUI(r);
+    S.ratio = r === 'orig' ? S.work.width / S.work.height : +r;
+    const c = S.crop, cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+    if (S.ratio) { let w = c.w, h = c.w / S.ratio; if (h > c.h) { h = c.h; w = h * S.ratio; } const W = S.work.width, H = S.work.height; if (w > W) { w = W; h = w / S.ratio; } if (h > H) { h = H; w = h * S.ratio; } S.crop = { x: cx - w / 2, y: cy - h / 2, w, h }; clampCrop(); }
+    draw(); syncUI(); estimate();
+}));
+const rotate = d => { S.rot = (S.rot + d + 360) % 360; build(true); estimate(); };
+$('rotL').addEventListener('click', () => S.work && rotate(-90)); $('rotR').addEventListener('click', () => S.work && rotate(90));
+$('flipH').addEventListener('click', () => { if (!S.work) return; S.rot % 180 === 0 ? S.fx = !S.fx : S.fy = !S.fy; build(false); estimate(); });
+$('flipV').addEventListener('click', () => { if (!S.work) return; S.rot % 180 === 0 ? S.fy = !S.fy : S.fx = !S.fx; build(false); estimate(); });
+$('angle').addEventListener('input', e => { S.angle = +e.target.value; $('angleVal').textContent = S.angle + '°'; build(true); });
+$('angle').addEventListener('change', estimate);
+$('fullBtn').addEventListener('click', () => { if (!S.work) return; S.ratio = 0; setRatioUI('0'); S.crop = { x: 0, y: 0, w: S.work.width, h: S.work.height }; draw(); syncUI(); estimate(); });
+$('centerBtn').addEventListener('click', () => { if (!S.work) return; S.crop.x = (S.work.width - S.crop.w) / 2; S.crop.y = (S.work.height - S.crop.h) / 2; draw(); syncUI(); });
+$('resetBtn').addEventListener('click', () => { if (!S.img) return; S.rot = 0; S.fx = S.fy = false; S.angle = 0; S.ratio = 0; S.zoom = 1; $('angle').value = 0; $('angleVal').textContent = '0°'; $('zoom').value = 1; $('zoomVal').textContent = '100%'; setRatioUI('0'); build(true); estimate(); });
+function setSize(wpx, hpx, byW) {
+    if (!S.work) return; const W = S.work.width, H = S.work.height; let w = wpx || S.crop.w, h = hpx || S.crop.h;
+    if (S.ratio) { if (byW) h = w / S.ratio; else w = h * S.ratio; }
+    const f = Math.min(1, W / w, H / h); w *= f; h *= f;
+    const cx = S.crop.x + S.crop.w / 2, cy = S.crop.y + S.crop.h / 2; S.crop = { x: cx - w / 2, y: cy - h / 2, w, h }; clampCrop(); draw(); syncUI(); estimate();
+}
+$('cw').addEventListener('change', e => { const v = Math.max(1, Math.round(+e.target.value || 0)); if (v) setSize(v, 0, true); });
+$('ch').addEventListener('change', e => { const v = Math.max(1, Math.round(+e.target.value || 0)); if (v) setSize(0, v, false); });
+document.addEventListener('keydown', e => {
+    if (!S.work || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
+    const st = e.shiftKey ? 10 : 1; let m = true;
+    if (e.key === 'ArrowLeft') S.crop.x -= st; else if (e.key === 'ArrowRight') S.crop.x += st; else if (e.key === 'ArrowUp') S.crop.y -= st; else if (e.key === 'ArrowDown') S.crop.y += st; else m = false;
+    if (m) { e.preventDefault(); clampCrop(); draw(); syncUI(); }
+});
+function syncUI(dragging) {
+    const c = S.crop; if (!dragging || document.activeElement !== $('cw')) $('cw').value = Math.round(c.w); if (!dragging || document.activeElement !== $('ch')) $('ch').value = Math.round(c.h);
+    $('angleVal').textContent = (S.angle || 0) + '°'; $('zoomVal').textContent = Math.round(S.zoom * 100) + '%';
+    $('info').textContent = 'Output: ' + Math.round(c.w) + ' × ' + Math.round(c.h) + ' px' + (S.est ? '   ·   ≈ ' + S.est : '');
+}
 
-                imageToCrop.onload = () => {
-                    // Show Editor, Hide Upload
-                    uploadContainer.style.display = 'none';
-                    editorWrapper.style.display = 'block';
-
-                    // Destroy old cropper
-                    if (cropper) cropper.destroy();
-
-                    // CRITICAL FIX FOR DESKTOP: 100ms delay before initializing Cropper
-                    setTimeout(() => {
-                        cropper = new Cropper(imageToCrop, {
-                            viewMode: 1,
-                            dragMode: 'move', // Move image, not crop box
-                            autoCropArea: 0.8,
-                            restore: false,
-                            guides: false,
-                            center: true,
-                            highlight: false,
-                            cropBoxMovable: true,
-                            cropBoxResizable: true,
-                            toggleDragModeOnDblclick: false,
-                            ready: function () {
-                                cropper.resize(); // Force recalculate for Desktop screens
-                                updateZoomSlider();
-                            },
-                            zoom: function() {
-                                updateZoomSlider();
-                            }
-                        });
-                    }, 100); 
-                };
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // --- 3. Toolbar Logic ---
-        
-        // Aspect Ratios
-        ratioBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (!cropper) return;
-                ratioBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                const ratio = parseFloat(btn.dataset.ratio);
-                cropper.setAspectRatio(isNaN(ratio) ? NaN : ratio);
-            });
-        });
-
-        // Rotate & Flip
-        window.rotateImage = function(degree) {
-            if (cropper) cropper.rotate(degree);
-        };
-
-        window.flipImage = function(direction) {
-            if (!cropper) return;
-            if (direction === 'h') {
-                cropper.scaleX(cropper.getData().scaleX === -1 ? 1 : -1);
-            } else {
-                cropper.scaleY(cropper.getData().scaleY === -1 ? 1 : -1);
-            }
-        };
-
-        // Zoom Slider
-        zoomSlider.addEventListener('input', (e) => {
-            if (cropper) cropper.zoomTo(parseFloat(e.target.value));
-        });
-
-        function updateZoomSlider() {
-            if (cropper) {
-                const data = cropper.getData();
-                const imageData = cropper.getImageData();
-                // Calculate approximate zoom ratio
-                const zoomRatio = (data.width / imageData.naturalWidth).toFixed(2);
-                zoomSlider.value = zoomRatio > 3 ? 3 : (zoomRatio < 0.1 ? 0.1 : zoomRatio);
-            }
-        }
-
-        // --- 4. Download Logic ---
-        downloadBtn.addEventListener('click', () => {
-            if (!cropper) return;
-
-            // Get format
-            const format = formatSelect.value;
-            const extension = format.split('/')[1];
-
-            // Get cropped canvas
-            const canvas = cropper.getCroppedCanvas({
-                maxWidth: 4096,
-                maxHeight: 4096,
-                fillColor: format === 'image/jpeg' ? '#fff' : 'transparent', // White bg for jpeg
-                imageSmoothingEnabled: true,
-                imageSmoothingQuality: 'high',
-            });
-
-            // Download
-            canvas.toBlob((blob) => {
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `cropped-Bharat24Tools-${Date.now()}.${extension}`;
-                a.click();
-                URL.revokeObjectURL(url);
-            }, format, 0.95); // 0.95 quality for JPEG/WEBP
-        });
-
-        // --- 5. Reset Logic ---
-        resetBtn.addEventListener('click', () => {
-            if (cropper) {
-                cropper.destroy();
-                cropper = null;
-            }
-            imageToCrop.src = '';
-            fileInput.value = '';
-            
-            // Show upload, hide editor
-            uploadContainer.style.display = 'block';
-            editorWrapper.style.display = 'none';
-            
-            // Reset buttons
-            ratioBtns.forEach(b => b.classList.remove('active'));
-            ratioBtns[0].classList.add('active');
-            zoomSlider.value = 1;
-        });
-    </script>
+// ---------- output ----------
+const FMT = { jpeg: ['image/jpeg', 'jpg'], png: ['image/png', 'png'], webp: ['image/webp', 'webp'] };
+function render() {
+    const c = S.crop, w = Math.max(1, Math.round(c.w)), h = Math.max(1, Math.round(c.h)), out = document.createElement('canvas'); out.width = w; out.height = h;
+    const g = out.getContext('2d'), f = $('fmt').value;
+    if (f === 'jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }              // JPEG has no transparency
+    g.imageSmoothingQuality = 'high'; g.drawImage(S.work, Math.round(c.x), Math.round(c.y), w, h, 0, 0, w, h);
+    return out;
+}
+const blobOf = () => new Promise(res => render().toBlob(res, FMT[$('fmt').value][0], +$('quality').value / 100));
+let estT = null;
+function estimate() {
+    clearTimeout(estT); estT = setTimeout(async () => {
+        if (!S.work) return; const b = await blobOf(); if (!b) return;
+        const n = b.size; S.est = n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(2) + ' MB'; syncUI();
+    }, 350);
+}
+$('fmt').addEventListener('change', () => { $('qWrap').hidden = $('fmt').value === 'png'; estimate(); });
+$('quality').addEventListener('input', e => { $('qVal').textContent = e.target.value + '%'; estimate(); });
+$('dlBtn').addEventListener('click', async () => {
+    if (!S.work) return; const b = await blobOf();
+    if (!b) { status('❌ Crop nahi ho saka. Dusra format try karo.', 'error'); return; }
+    const url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = S.name + '-cropped.' + FMT[$('fmt').value][1];
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 8000);
+    status('✅ Crop ho gayi — ' + Math.round(S.crop.w) + ' × ' + Math.round(S.crop.h) + ' px', 'success'); setTimeout(() => status(''), 3500);
+});
+$('againBtn').addEventListener('click', () => { S.img = S.work = null; $('editor').hidden = true; upload.hidden = false; status(''); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+resize();
+window.__crop = S;
+})();
+</script>
 </body>
 </html>
