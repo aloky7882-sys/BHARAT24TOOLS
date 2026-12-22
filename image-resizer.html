@@ -103,6 +103,8 @@
         .setting-item input, .setting-item select { width:100%; padding:10px; background:rgba(15,15,30,0.8); border:1px solid rgba(168,85,247,0.3); border-radius:6px; font-size:0.85rem; font-family:inherit; color:#e0e7ff; outline: none; }
         .setting-item input:focus, .setting-item select:focus { border-color: #a855f7; }
 
+        .target-size-row { display:grid; grid-template-columns:1fr 110px; gap:8px; }
+        .size-help { color:#a5b4fc; font-size:0.68rem; line-height:1.5; margin-top:7px; }
         .presets { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
         .preset-btn { padding:8px; border:1px solid rgba(168,85,247,0.3); background:rgba(15,15,30,0.5); border-radius:6px; cursor:pointer; font-size:0.7rem; font-weight:600; color:#a5b4fc; transition:all 0.2s ease; }
         .preset-btn:hover { background:rgba(168,85,247,0.2); color:#fff; border-color:#a855f7; }
@@ -226,6 +228,18 @@
                 <button class="preset-btn" data-size="640,480">📱 VGA</button>
                 <button class="preset-btn" data-size="400,300">🤏 Thumb</button>
                 <button class="preset-btn" data-size="200,200">🔷 Icon</button>
+            </div>
+        </div>
+
+        <div class="settings-section">
+            <h3><i class="fas fa-weight-hanging"></i> Target File Size</h3>
+            <div class="setting-item">
+                <label for="targetSize">Desired image size</label>
+                <div class="target-size-row">
+                    <input type="number" id="targetSize" min="1" max="20480" step="1" placeholder="e.g. 2000">
+                    <select id="targetUnit"><option value="KB">KB</option><option value="MB" selected>MB</option></select>
+                </div>
+                <p class="size-help">Example: enter 2 MB to make the downloaded file about 2 MB. If the target is larger than the image needs, harmless padding is added; it does not improve image quality. Very small targets may not be possible.</p>
             </div>
         </div>
 
@@ -362,6 +376,7 @@ let uploadedImage = null;
 let originalWidth = 0;
 let originalHeight = 0;
 let resizedDataUrl = null;
+let outputBlob = null;
 
 // Auto cleanup
 let activeUrls = new Set();
@@ -377,6 +392,8 @@ function fullCleanup() {
     abortReader();
     freeResizedCanvas();
     resizedDataUrl = null;
+    outputBlob = null;
+    downloadBtn.classList.remove('show');
     if (uploadedImage) { try { uploadedImage.src = ''; } catch(e){} uploadedImage = null; }
     originalImg.src = '';
     previewImg.src = '';
@@ -405,6 +422,8 @@ function processFile(file) {
     abortReader();
     freeResizedCanvas();
     resizedDataUrl = null;
+    outputBlob = null;
+    downloadBtn.classList.remove('show');
     if (uploadedImage) { try { uploadedImage.src = ''; } catch(e){} }
 
     showStatus("⏳ " + t.msgLoading, "info");
@@ -468,50 +487,110 @@ document.querySelectorAll(".preset-btn").forEach(btn => {
     });
 });
 
-resizeBtn.addEventListener("click", () => {
+resizeBtn.addEventListener("click", async () => {
     const t = translations[currentLang];
     if (!uploadedImage) {
         showStatus("❌ " + t.msgErrLoad, "error");
         return;
     }
 
-    const w = parseInt(widthInput.value);
-    const h = parseInt(heightInput.value);
-
-    if (!w || !h || w <= 0 || h <= 0) {
-        showStatus("❌ " + t.msgResizeErr, "error");
+    const w = parseInt(widthInput.value, 10);
+    const h = parseInt(heightInput.value, 10);
+    if (!w || !h || w <= 0 || h <= 0 || w > 12000 || h > 12000) {
+        showStatus("❌ Please enter valid dimensions (maximum 12000 × 12000 px).", "error");
         return;
     }
 
-    // Purana resized canvas free
-    freeResizedCanvas();
+    const targetValue = parseFloat(document.getElementById('targetSize').value);
+    const unit = document.getElementById('targetUnit').value;
+    const targetBytes = targetValue > 0 ? Math.round(targetValue * (unit === 'MB' ? 1024 * 1024 : 1024)) : 0;
+    if (targetBytes && targetBytes > 20 * 1024 * 1024) {
+        showStatus("❌ Target size must be 20 MB or less.", "error");
+        return;
+    }
 
-    const canvas = document.createElement("canvas");
+    freeResizedCanvas();
+    outputBlob = null;
+    downloadBtn.classList.remove('show');
+    const canvas = document.createElement('canvas');
     resizedCanvas = canvas;
-    const ctx = canvas.getContext("2d");
     canvas.width = w;
     canvas.height = h;
+    const ctx = canvas.getContext('2d');
     ctx.drawImage(uploadedImage, 0, 0, w, h);
 
-    resizedDataUrl = canvas.toDataURL();
-    previewImg.src = resizedDataUrl;
-    document.getElementById("newDim").textContent = `${w}×${h}px`;
+    const mime = `image/${format.value}`;
+    const toBlob = (quality) => new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+    showStatus("⏳ Creating preview and matching file size...", "info");
 
-    downloadBtn.classList.add("show");
-    showStatus("🎉 " + t.msgResized, "success");
+    try {
+        let blob;
+        if (targetBytes) {
+            // Find the highest JPEG/WebP quality that fits the requested size.
+            if (format.value === 'png') {
+                blob = await toBlob();
+            } else {
+                let low = 0.03, high = 1, best = null;
+                for (let i = 0; i < 12; i++) {
+                    const q = (low + high) / 2;
+                    const candidate = await toBlob(q);
+                    if (!candidate) throw new Error('Image encoding failed');
+                    if (candidate.size <= targetBytes) { best = candidate; low = q; }
+                    else high = q;
+                }
+                blob = best || await toBlob(0.03);
+            }
+
+            if (blob.size < targetBytes) {
+                // Add harmless trailing bytes so the downloaded file reaches the requested byte count.
+                // Image decoders ignore bytes after the encoded image data.
+                const padding = new Uint8Array(targetBytes - blob.size);
+                outputBlob = new Blob([blob, padding], { type: mime });
+            } else {
+                outputBlob = blob;
+            }
+
+            if (blob.size > targetBytes) {
+                showStatus(`⚠️ Smallest encoded image is ${(blob.size / 1024).toFixed(1)} KB, larger than your target. Download will use the smallest available version.`, 'info');
+            } else if (blob.size < targetBytes) {
+                showStatus(`✅ Target reached: ${(outputBlob.size / 1024).toFixed(1)} KB. Preview is ready.`, 'success');
+            } else {
+                showStatus(`✅ Image created: ${(outputBlob.size / 1024).toFixed(1)} KB. Preview is ready.`, 'success');
+            }
+        } else {
+            blob = await toBlob(0.92);
+            outputBlob = blob;
+            showStatus("🎉 " + t.msgResized, "success");
+        }
+
+        if (!outputBlob) throw new Error('Could not create image');
+        if (resizedDataUrl) { try { URL.revokeObjectURL(resizedDataUrl); } catch(e){} }
+        resizedDataUrl = URL.createObjectURL(outputBlob);
+        trackUrl(resizedDataUrl);
+        previewImg.src = resizedDataUrl;
+        document.getElementById("newDim").textContent = `${w}×${h}px · ${(outputBlob.size / 1024).toFixed(1)} KB`;
+        downloadBtn.classList.add("show");
+    } catch (err) {
+        console.error(err);
+        showStatus("❌ Could not create this image. Try a smaller dimension or another format.", "error");
+    }
 });
 
 downloadBtn.addEventListener("click", () => {
     const t = translations[currentLang];
-    if (!resizedCanvas) return;
+    if (!outputBlob || !resizedCanvas) return;
     const fmt = format.value;
     const w = resizedCanvas.width;
     const h = resizedCanvas.height;
     const a = document.createElement("a");
-    a.href = resizedCanvas.toDataURL(`image/${fmt}`, 0.92);
+    const url = URL.createObjectURL(outputBlob);
+    a.href = url;
     a.download = `resized-${w}x${h}.${fmt}`;
+    document.body.appendChild(a);
     a.click();
-    showStatus("🎉 " + t.msgDownloaded, "success");
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showStatus(`🎉 ${t.msgDownloaded} (${(outputBlob.size / 1024).toFixed(1)} KB)`, "success");
 });
 
 widthInput.addEventListener("change", () => {
