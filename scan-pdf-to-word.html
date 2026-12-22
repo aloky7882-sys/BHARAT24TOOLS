@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan PDF to Word - OCR with Exact Table Layout, No Line Breaks | Bharat24Tools</title>
+    <meta name="description" content="Convert scanned PDF to Word with OCR. Tables stay row-to-row, columns don't overflow. Live preview and manual correction. Free for Bharat24Tools.">
+    <meta name="keywords" content="scan pdf to word, ocr pdf to docx, pdf table to word, scanned document converter">
+    <link rel="canonical" href="https://aloky7882-sys.github.io/BHARAT24TOOLS/scan-pdf-to-word.html">
+    <meta property="og:title" content="Scan PDF to Word - OCR Table Layout | Bharat24Tools">
+    <meta property="og:description" content="Convert scanned PDF to Word with exact table structure.">
+    <meta property="og:type" content="website">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/index.umd.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+        body{min-height:100vh;background:linear-gradient(135deg,#0f0f1e,#16213e,#533483);padding:16px;color:#e0e7ff}
+        .wrap{max-width:1000px;margin:0 auto}
+        header{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(168,85,247,.3);margin-bottom:20px}
+        header a{color:#cbd5e1;text-decoration:none;font-weight:600}
+        header .brand{font-weight:800;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .card{background:rgba(30,27,75,.9);border-radius:16px;padding:24px;border:1px solid rgba(168,85,247,.3);margin-bottom:20px}
+        h1{font-size:1.6rem;color:#22c55e;margin-bottom:8px}
+        .sub{color:#a5b4fc;font-size:.9rem;margin-bottom:20px}
+        .drop{border:2px dashed rgba(34,197,94,.6);border-radius:12px;padding:40px;text-align:center;cursor:pointer;background:rgba(34,197,94,.05);transition:.2s}
+        .drop:hover,.drop.active{background:rgba(34,197,94,.15);border-color:#22c55e}
+        .drop input{display:none}
+        .btn{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#10b981);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:1rem;margin-top:16px}
+        .btn:disabled{opacity:.5;cursor:not-allowed}
+        .btn.secondary{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+        .status{padding:12px;border-radius:8px;margin-top:12px;font-size:.85rem;font-weight:600;display:none}
+        .status.loading{background:rgba(251,191,36,.15);color:#fde68a;display:block}
+        .status.error{background:rgba(239,68,68,.2);color:#fca5a5;display:block}
+        .status.success{background:rgba(34,197,94,.2);color:#86efac;display:block}
+        .preview-wrap{overflow-x:auto;margin-top:16px;max-height:400px;overflow-y:auto;border:1px solid rgba(168,85,247,.3);border-radius:8px}
+        table.preview{border-collapse:collapse;width:100%;font-size:.8rem}
+        table.preview td,table.preview th{border:1px solid rgba(168,85,247,.4);padding:6px 8px;min-width:80px;background:rgba(15,15,30,.6)}
+        table.preview th{background:rgba(168,85,247,.2);font-weight:700;position:sticky;top:0}
+        table.preview td[contenteditable="true"]:focus{outline:2px solid #22c55e;background:rgba(34,197,94,.1)}
+        .toolbar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+        .toolbar button{padding:8px 16px;border-radius:6px;border:1px solid rgba(168,85,247,.4);background:rgba(15,15,30,.6);color:#e0e7ff;cursor:pointer;font-size:.8rem}
+        .toolbar button:hover{background:rgba(168,85,247,.2)}
+        .info{background:rgba(99,102,241,.1);border-left:3px solid #22c55e;padding:12px;border-radius:8px;font-size:.75rem;color:#a5b4fc;margin-top:16px;line-height:1.6}
+        @media(max-width:600px){.card{padding:16px}h1{font-size:1.3rem}}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <a href="index.html">← Back</a>
+        <span class="brand">Bharat24Tools</span>
+    </header>
+
+    <div class="card">
+        <h1>📝 Scan PDF to Word</h1>
+        <p class="sub">OCR table structure preserved. No line breaks, no column overflow. Live preview before export.</p>
+
+        <div class="drop" id="dropZone">
+            <p style="font-size:2rem;color:#22c55e">📄</p>
+            <p><strong>Click or Drag PDF</strong></p>
+            <p style="color:#a5b4fc;font-size:.8rem">Scanned or text-based PDF (max 20MB)</p>
+            <input type="file" id="fileInput" accept=".pdf">
+        </div>
+
+        <button class="btn" id="convertBtn" disabled>Extract Structure → Preview</button>
+        <div class="status" id="status"></div>
+
+        <div id="previewSection" style="display:none">
+            <div class="toolbar">
+                <button id="addRowBtn">+ Add Row</button>
+                <button id="addColBtn">+ Add Column</button>
+                <button id="resetBtn">Reset to OCR Result</button>
+            </div>
+            <div class="preview-wrap">
+                <table class="preview" id="previewTable"></table>
+            </div>
+            <button class="btn secondary" id="exportBtn">⬇ Export to Word (.docx)</button>
+        </div>
+
+        <div class="info">
+            <strong>⚠️ Important:</strong> Word export uses a <strong>table structure</strong> (not plain paragraphs),
+            so columns stay aligned and rows don't break across pages. OCR errors are editable in the preview.
+        </div>
+    </div>
+</div>
+
+<script>
+const API_URL = 'https://bharat24tools-api.onrender.com';
+const MAX_SIZE = 20 * 1024 * 1024;
+
+let ocrRows = [];
+let currentRows = [];
+let fileName = '';
+
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const convertBtn = document.getElementById('convertBtn');
+const statusEl = document.getElementById('status');
+const previewSection = document.getElementById('previewSection');
+const previewTable = document.getElementById('previewTable');
+const exportBtn = document.getElementById('exportBtn');
+
+function showStatus(type, msg) {
+    statusEl.className = 'status ' + type;
+    statusEl.textContent = msg;
+    statusEl.style.display = 'block';
+}
+function hideStatus() { statusEl.style.display = 'none'; }
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('active'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('active');
+    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+function handleFile(file) {
+    if (file.type !== 'application/pdf') {
+        showStatus('error', 'Please select a PDF file.');
+        return;
+    }
+    if (file.size > MAX_SIZE) {
+        showStatus('error', 'File exceeds 20MB limit.');
+        return;
+    }
+    fileName = file.name.replace(/\.pdf$/i, '');
+    window._currentFile = file;
+    convertBtn.disabled = false;
+    hideStatus();
+    showStatus('loading', 'File ready. Click "Extract Structure → Preview".');
+}
+
+convertBtn.addEventListener('click', async () => {
+    const file = window._currentFile;
+    if (!file) return;
+
+    convertBtn.disabled = true;
+    showStatus('loading', 'Analyzing PDF...');
+
+    try {
+        let rows = await extractTextLayerTable(file);
+        if (!rows || rows.length === 0) {
+            showStatus('loading', 'Scanned PDF detected. Running OCR...');
+            rows = await callBackendOCR(file);
+        }
+        if (!rows || rows.length === 0) {
+            throw new Error('No structure detected. Try a clearer PDF.');
+        }
+        ocrRows = rows.map(r => [...r]);
+        currentRows = rows.map(r => [...r]);
+        renderPreview();
+        previewSection.style.display = 'block';
+        showStatus('success', `Extracted ${rows.length} rows. Edit cells if needed, then export to Word.`);
+    } catch (err) {
+        showStatus('error', err.message || 'Extraction failed.');
+    } finally {
+        convertBtn.disabled = false;
+    }
+});
+
+async function extractTextLayerTable(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const page = await pdf.getPage(1);
+    const textContent = await page.getTextContent();
+    const hasText = textContent.items.some(item => item.str && item.str.trim().length > 0);
+    if (!hasText) return [];
+
+    const allItems = [];
+    for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
+        const pg = await pdf.getPage(p);
+        const tc = await pg.getTextContent();
+        tc.items.forEach(item => {
+            if (item.str && item.str.trim()) {
+                allItems.push({ text: item.str.trim(), x: item.transform[4], y: item.transform[5] });
+            }
+        });
+    }
+    if (!allItems.length) return [];
+
+    allItems.sort((a,b) => b.y - a.y || a.x - b.x);
+    const rows = [];
+    let currentRow = [];
+    let currentY = null;
+    for (const item of allItems) {
+        const yKey = Math.round(item.y / 5) * 5;
+        if (currentY === null || Math.abs(yKey - currentY) <= 5) {
+            currentRow.push(item.text);
+            currentY = yKey;
+        } else {
+            if (currentRow.length) rows.push(currentRow);
+            currentRow = [item.text];
+            currentY = yKey;
+        }
+    }
+    if (currentRow.length) rows.push(currentRow);
+    return rows.length > 1 ? rows : [];
+}
+
+async function callBackendOCR(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 300000);
+            const res = await fetch(API_URL + '/pdf-to-word', {
+                method: 'POST', body: formData, signal: ctrl.signal
+            });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (data.rows && Array.isArray(data.rows)) return data.rows;
+            if (data.text) return data.text.split('\n').map(l => l.split(/\s{2,}|\t/));
+            return [];
+        } catch (err) {
+            if (attempt < 3) {
+                showStatus('loading', `Retry ${attempt}/3...`);
+                await new Promise(r => setTimeout(r, 5000 * attempt));
+            } else {
+                throw new Error('OCR service unavailable.');
+            }
+        }
+    }
+}
+
+function renderPreview() {
+    if (!currentRows.length) return;
+    const maxCols = Math.max(...currentRows.map(r => r.length));
+    let html = '<thead><tr><th>#</th>';
+    for (let c = 0; c < maxCols; c++) html += `<th>Col ${c+1}</th>`;
+    html += '</tr></thead><tbody>';
+    currentRows.forEach((row, rIdx) => {
+        html += `<tr><td style="background:rgba(168,85,247,.1);font-weight:700">${rIdx+1}</td>`;
+        for (let c = 0; c < maxCols; c++) {
+            const val = row[c] !== undefined ? row[c] : '';
+            html += `<td contenteditable="true" data-row="${rIdx}" data-col="${c}">${escapeHtml(val)}</td>`;
+        }
+        html += '</tr>';
+    });
+    html += '</tbody>';
+    previewTable.innerHTML = html;
+    previewTable.querySelectorAll('td[contenteditable]').forEach(td => {
+        td.addEventListener('blur', () => {
+            const r = parseInt(td.dataset.row), c = parseInt(td.dataset.col);
+            if (!currentRows[r]) currentRows[r] = [];
+            currentRows[r][c] = td.textContent.trim();
+        });
+    });
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+document.getElementById('addRowBtn').addEventListener('click', () => {
+    const cols = currentRows.length ? Math.max(...currentRows.map(r=>r.length)) : 1;
+    currentRows.push(new Array(cols).fill(''));
+    renderPreview();
+});
+document.getElementById('addColBtn').addEventListener('click', () => {
+    currentRows.forEach(r => r.push(''));
+    renderPreview();
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+    currentRows = ocrRows.map(r => [...r]);
+    renderPreview();
+    showStatus('success', 'Reset to original OCR result.');
+});
+
+// ============ EXPORT WORD (TABLE-BASED, NO LINE BREAK ISSUES) ============
+exportBtn.addEventListener('click', async () => {
+    if (!currentRows.length) return;
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docx;
+
+    const maxCols = Math.max(...currentRows.map(r => r.length));
+    const tableRows = currentRows.map(row => {
+        const cells = [];
+        for (let c = 0; c < maxCols; c++) {
+            cells.push(new TableCell({
+                children: [new Paragraph({ children: [new TextRun({ text: String(row[c] || ''), size: 20 })] })],
+                width: { size: Math.floor(100 / maxCols), type: WidthType.PERCENTAGE }
+            }));
+        }
+        return new TableRow({ children: cells });
+    });
+
+    const doc = new Document({
+        sections: [{
+            properties: { page: { margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+            children: [
+                new Paragraph({ children: [new TextRun({ text: fileName || 'Converted Document', bold: true, size: 28 })] }),
+                new Paragraph({ children: [new TextRun({ text: '' })] }),
+                new Table({ rows: tableRows, width: { size: 100, type: WidthType.PERCENTAGE } })
+            ]
+        }]
+    });
+
+    const blob = await Packer.toBlob(doc);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (fileName || 'scan') + '.docx';
+    a.click();
+    URL.revokeObjectURL(a.href);
+
+    showStatus('success', 'Word downloaded. Table structure preserved.');
+    setTimeout(() => {
+        window._currentFile = null;
+        currentRows = [];
+        ocrRows = [];
+        previewSection.style.display = 'none';
+    }, 3000);
+});
+
+window.addEventListener('beforeunload', () => {
+    window._currentFile = null;
+    currentRows = [];
+    ocrRows = [];
+});
+</script>
+</body>
+</html>
