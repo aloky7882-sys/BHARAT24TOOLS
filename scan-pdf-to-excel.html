@@ -3,107 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scan PDF to Excel - OCR Table Extraction with Exact Rows & Columns | Bharat24Tools</title>
-    <meta name="description" content="Convert scanned PDF tables to Excel with OCR. Row-to-row, column-to-column accuracy. Live preview, manual correction, auto cleanup. Free for Bharat24Tools users.">
+    <title>Scan PDF to Excel - OCR Table Extraction Exact Rows & Columns | Bharat24Tools</title>
+    <meta name="description" content="Convert scanned PDF tables to Excel with OCR. Exact row-to-row, column-to-column output with live preview and manual correction. Free, no signup.">
     <meta name="keywords" content="scan pdf to excel, ocr pdf table, pdf to xlsx, bank statement to excel, invoice to excel, scanned pdf converter">
+    <meta name="author" content="Alok">
+    <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://aloky7882-sys.github.io/BHARAT24TOOLS/scan-pdf-to-excel.html">
+    <meta property="og:type" content="website">
     <meta property="og:title" content="Scan PDF to Excel - OCR Table Extraction | Bharat24Tools">
     <meta property="og:description" content="Convert scanned PDF tables to Excel with exact row/column matching.">
-    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://aloky7882-sys.github.io/BHARAT24TOOLS/preview.png">
+    <meta name="theme-color" content="#0f0f1e">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
         *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
-        body{min-height:100vh;background:linear-gradient(135deg,#0f0f1e,#16213e,#533483);padding:16px;color:#e0e7ff}
-        .wrap{max-width:1000px;margin:0 auto}
-        header{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(168,85,247,.3);margin-bottom:20px}
-        header a{color:#cbd5e1;text-decoration:none;font-weight:600}
-        header .brand{font-weight:800;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-        .card{background:rgba(30,27,75,.9);border-radius:16px;padding:24px;border:1px solid rgba(168,85,247,.3);margin-bottom:20px}
-        h1{font-size:1.6rem;color:#22c55e;margin-bottom:8px}
-        .sub{color:#a5b4fc;font-size:.9rem;margin-bottom:20px}
-        .drop{border:2px dashed rgba(34,197,94,.6);border-radius:12px;padding:40px;text-align:center;cursor:pointer;background:rgba(34,197,94,.05);transition:.2s}
-        .drop:hover,.drop.active{background:rgba(34,197,94,.15);border-color:#22c55e}
-        .drop input{display:none}
-        .btn{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#10b981);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:1rem;margin-top:16px}
-        .btn:disabled{opacity:.5;cursor:not-allowed}
-        .btn.secondary{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
-        .status{padding:12px;border-radius:8px;margin-top:12px;font-size:.85rem;font-weight:600;display:none}
+        body{min-height:100vh;background:linear-gradient(135deg,#0f0f1e 0%,#16213e 50%,#533483 100%);padding:16px;color:#e0e7ff;display:flex;flex-direction:column}
+        header{background:rgba(15,15,30,.95);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(168,85,247,.3);position:sticky;top:0;z-index:100;margin:-16px -16px 24px;border-radius:0 0 10px 10px}
+        header a.back{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:6px}
+        header a.back:hover{color:#a855f7}
+        header .brand{font-weight:800;font-size:1rem;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:6px}
+        .container{max-width:1000px;margin:0 auto;background:rgba(30,27,75,.9);border-radius:16px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);border:1px solid rgba(168,85,247,.3);flex:1;width:100%}
+        .header-title{text-align:center;margin-bottom:24px}
+        .header-title h1{font-size:1.8rem;color:#22c55e;margin-bottom:6px;font-weight:800}
+        .header-title p{color:#a5b4fc;font-size:.9rem}
+        .upload-zone{position:relative;border:2px dashed rgba(34,197,94,.6);border-radius:12px;padding:30px 20px;margin-bottom:20px;background:rgba(34,197,94,.05);cursor:pointer;transition:all .2s ease;overflow:hidden;text-align:center}
+        .upload-zone:hover,.upload-zone.active{background:rgba(34,197,94,.15);border-color:#22c55e;transform:translateY(-2px)}
+        .upload-zone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;z-index:10}
+        .upload-icon{font-size:2.5rem;color:#22c55e;margin-bottom:12px}
+        .upload-zone p{color:#cbd5e1;margin:6px 0;font-size:.9rem}
+        .highlight{color:#e0e7ff;font-weight:700}
+        button.primary-btn{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#10b981);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;transition:all .3s;margin-top:16px}
+        button.primary-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(34,197,94,.3)}
+        button.primary-btn:disabled{opacity:.6;cursor:not-allowed}
+        button.secondary-btn{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+        .status{display:none;margin-top:16px;padding:12px;border-radius:8px;text-align:center;font-weight:600;font-size:.85rem}
         .status.loading{background:rgba(251,191,36,.15);color:#fde68a;display:block}
-        .status.error{background:rgba(239,68,68,.2);color:#fca5a5;display:block}
         .status.success{background:rgba(34,197,94,.2);color:#86efac;display:block}
-        .preview-wrap{overflow-x:auto;margin-top:16px;max-height:400px;overflow-y:auto;border:1px solid rgba(168,85,247,.3);border-radius:8px}
+        .status.error{background:rgba(239,68,68,.2);color:#fca5a5;display:block}
+        .preview-wrap{overflow-x:auto;margin-top:16px;max-height:400px;overflow-y:auto;border:1px solid rgba(168,85,247,.3);border-radius:8px;display:none}
         table.preview{border-collapse:collapse;width:100%;font-size:.8rem}
         table.preview td,table.preview th{border:1px solid rgba(168,85,247,.4);padding:6px 8px;min-width:80px;background:rgba(15,15,30,.6)}
         table.preview th{background:rgba(168,85,247,.2);font-weight:700;position:sticky;top:0}
         table.preview td[contenteditable="true"]:focus{outline:2px solid #22c55e;background:rgba(34,197,94,.1)}
-        .toolbar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+        .toolbar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;display:none}
         .toolbar button{padding:8px 16px;border-radius:6px;border:1px solid rgba(168,85,247,.4);background:rgba(15,15,30,.6);color:#e0e7ff;cursor:pointer;font-size:.8rem}
         .toolbar button:hover{background:rgba(168,85,247,.2)}
-        .info{background:rgba(99,102,241,.1);border-left:3px solid #22c55e;padding:12px;border-radius:8px;font-size:.75rem;color:#a5b4fc;margin-top:16px;line-height:1.6}
-        @media(max-width:600px){.card{padding:16px}h1{font-size:1.3rem}}
+        .features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+        .feature-item{background:rgba(34,197,94,.08);border-left:3px solid #22c55e;padding:10px 12px;border-radius:8px;font-size:.75rem;color:#a5b4fc}
+        .feature-item strong{color:#e0e7ff;display:block;margin-bottom:3px;font-size:.8rem}
+        .info-box{background:rgba(99,102,241,.1);border-left:3px solid #22c55e;padding:12px;border-radius:8px;margin-top:16px;font-size:.75rem;color:#a5b4fc;line-height:1.6}
+        .info-box strong{color:#e0e7ff}
+        .how-to-use{margin-top:30px;padding-top:24px;border-top:1px dashed rgba(168,85,247,.3)}
+        .how-to-use h2{text-align:center;font-size:1.2rem;color:#e0e7ff;margin-bottom:20px;font-weight:700}
+        .steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+        .step-box{background:rgba(15,15,30,.5);border-radius:10px;padding:20px 14px;text-align:center;border:1px solid rgba(168,85,247,.2);transition:all .3s}
+        .step-box:hover{transform:translateY(-3px);border-color:#22c55e;background:rgba(30,27,75,.8)}
+        .step-icon{width:40px;height:40px;background:rgba(34,197,94,.15);color:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;margin:0 auto 10px}
+        .step-box h3{font-size:.85rem;color:#e0e7ff;margin-bottom:6px;font-weight:600}
+        .step-box p{font-size:.7rem;color:#a5b4fc;line-height:1.4}
+        @media(max-width:600px){.container{padding:16px}.header-title h1{font-size:1.4rem}.features-grid{grid-template-columns:1fr}.steps-grid{grid-template-columns:1fr}}
     </style>
 </head>
 <body>
-<div class="wrap">
-    <header>
-        <a href="index.html">← Back</a>
-        <span class="brand">Bharat24Tools</span>
-    </header>
 
-    <div class="card">
+<header>
+    <a href="index.html" class="back"><i class="fas fa-arrow-left"></i> Back</a>
+    <div class="brand"><i class="fas fa-microchip"></i> Bharat24Tools</div>
+</header>
+
+<div class="container">
+    <div class="header-title">
         <h1>📊 Scan PDF to Excel</h1>
-        <p class="sub">OCR table extraction with exact row/column matching. Live preview before export.</p>
+        <p>OCR table extraction with exact row/column matching — live preview before export</p>
+    </div>
 
-        <div class="drop" id="dropZone">
-            <p style="font-size:2rem;color:#22c55e">📄</p>
-            <p><strong>Click or Drag PDF</strong></p>
-            <p style="color:#a5b4fc;font-size:.8rem">Scanned or text-based PDF (max 20MB)</p>
-            <input type="file" id="fileInput" accept=".pdf">
-        </div>
+    <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon"><i class="fas fa-file-excel"></i></div>
+        <p><span class="highlight">Click or Drag PDF</span></p>
+        <p>Scanned or text-based PDF (max 20MB)</p>
+        <input type="file" id="fileInput" accept=".pdf">
+    </div>
 
-        <button class="btn" id="convertBtn" disabled>Extract Table → Preview</button>
-        <div class="status" id="status"></div>
+    <button class="primary-btn" id="convertBtn" disabled><i class="fas fa-magic"></i> Extract Table → Preview</button>
+    <div class="status" id="status"></div>
 
-        <div id="previewSection" style="display:none">
-            <div class="toolbar">
-                <button id="addRowBtn">+ Add Row</button>
-                <button id="addColBtn">+ Add Column</button>
-                <button id="resetBtn">Reset to OCR Result</button>
+    <div class="toolbar" id="toolbar">
+        <button id="addRowBtn">+ Add Row</button>
+        <button id="addColBtn">+ Add Column</button>
+        <button id="resetBtn">Reset to OCR Result</button>
+    </div>
+    <div class="preview-wrap" id="previewWrap">
+        <table class="preview" id="previewTable"></table>
+    </div>
+    <button class="primary-btn secondary-btn" id="exportBtn" style="display:none"><i class="fas fa-download"></i> Export to Excel (.xlsx)</button>
+
+    <div class="features-grid">
+        <div class="feature-item"><strong>🤖 OCR Powered</strong><span>Handles scanned &amp; text PDFs</span></div>
+        <div class="feature-item"><strong>📊 Exact Table</strong><span>Rows × Columns aligned</span></div>
+        <div class="feature-item"><strong>✏️ Editable Preview</strong><span>Click any cell to correct</span></div>
+        <div class="feature-item"><strong>🧹 Auto-Cleanup</strong><span>File cleared from memory</span></div>
+    </div>
+
+    <div class="info-box">
+        <strong>⚠️ Important:</strong> Scanned PDFs are images — OCR cannot guarantee 100% accuracy. The preview table is <strong>editable</strong>: click any cell to correct typos before exporting. Auto-cleanup: uploaded file is processed locally and cleared from memory after export.
+    </div>
+
+    <div class="how-to-use">
+        <h2>How to Use</h2>
+        <div class="steps-grid">
+            <div class="step-box">
+                <div class="step-icon"><i class="fas fa-upload"></i></div>
+                <h3>1. Upload PDF</h3>
+                <p>Select a scanned or text-based PDF containing tables.</p>
             </div>
-            <div class="preview-wrap">
-                <table class="preview" id="previewTable"></table>
+            <div class="step-box">
+                <div class="step-icon"><i class="fas fa-robot"></i></div>
+                <h3>2. Extract Table</h3>
+                <p>We detect rows &amp; columns and show a live editable preview.</p>
             </div>
-            <button class="btn secondary" id="exportBtn">⬇ Export to Excel (.xlsx)</button>
-        </div>
-
-        <div class="info">
-            <strong>⚠️ Important:</strong> Scanned PDFs are images—OCR cannot guarantee 100% accuracy.
-            The preview table is <strong>editable</strong>. Click any cell to correct typos before exporting.
-            Auto-cleanup: uploaded file is processed locally and deleted from memory after export.
+            <div class="step-box">
+                <div class="step-icon"><i class="fas fa-download"></i></div>
+                <h3>3. Export Excel</h3>
+                <p>Correct any cell, then download as .xlsx instantly.</p>
+            </div>
         </div>
     </div>
 </div>
 
 <script>
-// ============ CONFIG ============
+(function(){
+'use strict';
 const API_URL = 'https://bharat24tools-api.onrender.com';
 const MAX_SIZE = 20 * 1024 * 1024;
 
-let ocrRows = [];      // Original OCR result (for reset)
-let currentRows = [];  // Editable current state
+let ocrRows = [];
+let currentRows = [];
 let fileName = '';
 
-const dropZone = document.getElementById('dropZone');
+const dropZone = document.getElementById('uploadZone');
 const fileInput = document.getElementById('fileInput');
 const convertBtn = document.getElementById('convertBtn');
 const statusEl = document.getElementById('status');
-const previewSection = document.getElementById('previewSection');
+const previewWrap = document.getElementById('previewWrap');
 const previewTable = document.getElementById('previewTable');
 const exportBtn = document.getElementById('exportBtn');
+const toolbar = document.getElementById('toolbar');
 
-// ============ UI HELPERS ============
 function showStatus(type, msg) {
     statusEl.className = 'status ' + type;
     statusEl.textContent = msg;
@@ -139,7 +191,6 @@ function handleFile(file) {
     showStatus('loading', 'File ready. Click "Extract Table → Preview".');
 }
 
-// ============ EXTRACT TABLE ============
 convertBtn.addEventListener('click', async () => {
     const file = window._currentFile;
     if (!file) return;
@@ -148,25 +199,26 @@ convertBtn.addEventListener('click', async () => {
     showStatus('loading', 'Analyzing PDF...');
 
     try {
-        // Step 1: Try text-layer extraction first (for non-scanned PDFs)
-        let rows = await extractTextLayerTable(file);
+        if (typeof pdfjsLib === 'undefined') {
+            throw new Error('PDF library not loaded. Please refresh the page.');
+        }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-        // Step 2: If no table found, send to backend OCR
+        let rows = await extractTextLayerTable(file);
         if (!rows || rows.length === 0) {
             showStatus('loading', 'Scanned PDF detected. Running OCR...');
             rows = await callBackendOCR(file);
         }
-
         if (!rows || rows.length === 0) {
             throw new Error('No table detected. Try a clearer PDF or use the Word converter.');
         }
-
         ocrRows = rows.map(r => [...r]);
         currentRows = rows.map(r => [...r]);
         renderPreview();
-        previewSection.style.display = 'block';
+        previewWrap.style.display = 'block';
+        toolbar.style.display = 'flex';
+        exportBtn.style.display = 'block';
         showStatus('success', `Extracted ${rows.length} rows × ${Math.max(...rows.map(r=>r.length))} columns. Edit cells if needed, then export.`);
-
     } catch (err) {
         showStatus('error', err.message || 'Extraction failed. Please try again.');
     } finally {
@@ -174,55 +226,36 @@ convertBtn.addEventListener('click', async () => {
     }
 });
 
-// ============ TEXT-LAYER EXTRACTION (non-scanned PDF) ============
 async function extractTextLayerTable(file) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
 
-    // Check if PDF has text layer (non-scanned)
     const page = await pdf.getPage(1);
     const textContent = await page.getTextContent();
     const hasText = textContent.items.some(item => item.str && item.str.trim().length > 0);
+    if (!hasText) return [];
 
-    if (!hasText) {
-        // Scanned PDF: no text layer
-        return [];
-    }
-
-    // Extract text with coordinates
     const allItems = [];
     for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
         const pg = await pdf.getPage(p);
         const tc = await pg.getTextContent();
         tc.items.forEach(item => {
             if (item.str && item.str.trim()) {
-                allItems.push({
-                    text: item.str.trim(),
-                    x: item.transform[4],
-                    y: item.transform[5],
-                    page: p
-                });
+                allItems.push({ text: item.str.trim(), x: item.transform[4], y: item.transform[5] });
             }
         });
     }
+    if (!allItems.length) return [];
 
-    if (allItems.length === 0) return [];
-
-    // Cluster by Y (rows)
-    const yValues = [...new Set(allItems.map(i => Math.round(i.y / 5) * 5))].sort((a,b) => b - a);
+    allItems.sort((a,b) => b.y - a.y || a.x - b.x);
     const rows = [];
     let currentRow = [];
     let currentY = null;
-
-    allItems.sort((a,b) => b.y - a.y || a.x - b.x);
-
     for (const item of allItems) {
         const yKey = Math.round(item.y / 5) * 5;
-        if (currentY === null) {
+        if (currentY === null || Math.abs(yKey - currentY) <= 5) {
+            currentRow.push(item.text);
             currentY = yKey;
-            currentRow.push(item.text);
-        } else if (Math.abs(yKey - currentY) <= 5) {
-            currentRow.push(item.text);
         } else {
             if (currentRow.length) rows.push(currentRow);
             currentRow = [item.text];
@@ -230,37 +263,24 @@ async function extractTextLayerTable(file) {
         }
     }
     if (currentRow.length) rows.push(currentRow);
-
     return rows.length > 1 ? rows : [];
 }
 
-// ============ BACKEND OCR (scanned PDF) ============
 async function callBackendOCR(file) {
     const formData = new FormData();
     formData.append('file', file);
-
-    // Retry with timeout
     for (let attempt = 1; attempt <= 3; attempt++) {
         try {
             const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 300000); // 5 min
+            const timer = setTimeout(() => ctrl.abort(), 300000);
             const res = await fetch(API_URL + '/pdf-to-excel', {
-                method: 'POST',
-                body: formData,
-                signal: ctrl.signal
+                method: 'POST', body: formData, signal: ctrl.signal
             });
             clearTimeout(timer);
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-
-            // Expect data.rows = [[...], [...]]
-            if (data.rows && Array.isArray(data.rows)) {
-                return data.rows;
-            }
-            // Fallback: if data.text, try to split
-            if (data.text) {
-                return data.text.split('\n').map(line => line.split(/\s{2,}|\t/));
-            }
+            if (data.rows && Array.isArray(data.rows)) return data.rows;
+            if (data.text) return data.text.split('\n').map(line => line.split(/\s{2,}|\t/));
             return [];
         } catch (err) {
             if (attempt < 3) {
@@ -273,17 +293,12 @@ async function callBackendOCR(file) {
     }
 }
 
-// ============ RENDER PREVIEW (editable table) ============
 function renderPreview() {
     if (!currentRows.length) return;
     const maxCols = Math.max(...currentRows.map(r => r.length));
-
     let html = '<thead><tr><th>#</th>';
-    for (let c = 0; c < maxCols; c++) {
-        html += `<th>Col ${c+1}</th>`;
-    }
+    for (let c = 0; c < maxCols; c++) html += `<th>Col ${c+1}</th>`;
     html += '</tr></thead><tbody>';
-
     currentRows.forEach((row, rIdx) => {
         html += `<tr><td style="background:rgba(168,85,247,.1);font-weight:700">${rIdx+1}</td>`;
         for (let c = 0; c < maxCols; c++) {
@@ -294,8 +309,6 @@ function renderPreview() {
     });
     html += '</tbody>';
     previewTable.innerHTML = html;
-
-    // Bind edit events
     previewTable.querySelectorAll('td[contenteditable]').forEach(td => {
         td.addEventListener('blur', () => {
             const r = parseInt(td.dataset.row);
@@ -310,25 +323,21 @@ function escapeHtml(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// ============ TOOLBAR ACTIONS ============
 document.getElementById('addRowBtn').addEventListener('click', () => {
     const cols = currentRows.length ? Math.max(...currentRows.map(r=>r.length)) : 1;
     currentRows.push(new Array(cols).fill(''));
     renderPreview();
 });
-
 document.getElementById('addColBtn').addEventListener('click', () => {
     currentRows.forEach(r => r.push(''));
     renderPreview();
 });
-
 document.getElementById('resetBtn').addEventListener('click', () => {
     currentRows = ocrRows.map(r => [...r]);
     renderPreview();
     showStatus('success', 'Reset to original OCR result.');
 });
 
-// ============ EXPORT EXCEL ============
 exportBtn.addEventListener('click', () => {
     if (!currentRows.length) return;
     const ws = XLSX.utils.aoa_to_sheet(currentRows);
@@ -336,21 +345,22 @@ exportBtn.addEventListener('click', () => {
     XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
     XLSX.writeFile(wb, (fileName || 'scan') + '.xlsx');
     showStatus('success', 'Excel downloaded. File cleaned up from memory.');
-    // Auto cleanup
     setTimeout(() => {
         window._currentFile = null;
         currentRows = [];
         ocrRows = [];
-        previewSection.style.display = 'none';
+        previewWrap.style.display = 'none';
+        toolbar.style.display = 'none';
+        exportBtn.style.display = 'none';
     }, 3000);
 });
 
-// Auto cleanup on page leave
 window.addEventListener('beforeunload', () => {
     window._currentFile = null;
     currentRows = [];
     ocrRows = [];
 });
+})();
 </script>
 </body>
 </html>
