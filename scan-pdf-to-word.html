@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scan PDF to Word - OCR with Exact Table Layout, No Line Breaks | Bharat24Tools</title>
-    <meta name="description" content="Convert scanned PDF to Word with OCR. Tables stay row-to-row, columns don't overflow. Live preview and manual correction. Free for Bharat24Tools.">
-    <meta name="keywords" content="scan pdf to word, ocr pdf to docx, pdf table to word, scanned document converter">
+    <title>Scan PDF to Word - OCR Table Layout, No Line Breaks | Bharat24Tools</title>
+    <meta name="description" content="Convert scanned PDF to Word with OCR. Preserves tables row-to-row without line breaks or column overflow. Live editable preview.">
+    <meta name="keywords" content="scan pdf to word, ocr pdf to docx, pdf table to word, scanned pdf converter">
     <meta name="author" content="Alok">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://aloky7882-sys.github.io/BHARAT24TOOLS/scan-pdf-to-word.html">
@@ -15,85 +15,218 @@
     <meta property="og:image" content="https://aloky7882-sys.github.io/BHARAT24TOOLS/preview.png">
     <meta name="theme-color" content="#0f0f1e">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.6.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/index.umd.js"></script>
-
     <style>
         *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
-        body{min-height:100vh;background:linear-gradient(135deg,#0f0f1e 0%,#16213e 50%,#533483 100%);padding:16px;color:#e0e7ff;display:flex;flex-direction:column}
+        body{min-height:100vh;background:linear-gradient(135deg,#0f0f1e,#16213e 50%,#533483);padding:16px;color:#e0e7ff;display:flex;flex-direction:column}
         header{background:rgba(15,15,30,.95);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(168,85,247,.3);position:sticky;top:0;z-index:100;margin:-16px -16px 24px;border-radius:0 0 10px 10px}
         header a.back{color:#cbd5e1;text-decoration:none;font-weight:600;font-size:.9rem;display:flex;align-items:center;gap:6px}
         header a.back:hover{color:#a855f7}
-        header .brand{font-weight:800;font-size:1rem;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:6px}
-        .container{max-width:1000px;margin:0 auto;background:rgba(30,27,75,.9);border-radius:16px;padding:24px;box-shadow:0 10px 40px rgba(0,0,0,.3);border:1px solid rgba(168,85,247,.3);flex:1;width:100%}
+        header .brand{font-weight:800;font-size:1rem;background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .container{max-width:1000px;margin:0 auto;background:rgba(30,27,75,.9);border-radius:16px;padding:24px;border:1px solid rgba(168,85,247,.3);flex:1;width:100%}
         .header-title{text-align:center;margin-bottom:24px}
         .header-title h1{font-size:1.8rem;color:#22c55e;margin-bottom:6px;font-weight:800}
         .header-title p{color:#a5b4fc;font-size:.9rem}
-        .upload-zone{position:relative;border:2px dashed rgba(34,197,94,.6);border-radius:12px;padding:30px 20px;margin-bottom:20px;background:rgba(34,197,94,.05);cursor:pointer;transition:all .2s ease;overflow:hidden;text-align:center}
-        .upload-zone:hover,.upload-zone.active{background:rgba(34,197,94,.15);border-color:#22c55e;transform:translateY(-2px)}
-        .upload-zone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0;z-index:10}
-        .upload-icon{font-size:2.5rem;color:#22c55e;margin-bottom:12px}
-        .upload-zone p{color:#cbd5e1;margin:6px 0;font-size:.9rem}
+        .upload-zone{position:relative;border:2px dashed rgba(34,197,94,.6);border-radius:12px;padding:30px 20px;margin-bottom:20px;background:rgba(34,197,94,.05);cursor:pointer;transition:.2s;text-align:center}
+        .upload-zone:hover,.upload-zone.active{background:rgba(34,197,94,.15);border-color:#22c55e}
+        .upload-zone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10}
+        .upload-icon{font-size:2.5rem;color:#22c55e;margin-bottom:10px}
+        .upload-zone p{color:#cbd5e1;margin:4px 0;font-size:.9rem}
         .highlight{color:#e0e7ff;font-weight:700}
-        button.primary-btn{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#10b981);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit;transition:all .3s;margin-top:16px}
-        button.primary-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(34,197,94,.3)}
+        button.primary-btn{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#10b981);border:none;border-radius:8px;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer;margin-top:16px}
         button.primary-btn:disabled{opacity:.6;cursor:not-allowed}
-        button.secondary-btn{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+        button.secondary-btn{background:linear-gradient(135deg,#6366f1,#8b5cf6);display:none}
         .status{display:none;margin-top:16px;padding:12px;border-radius:8px;text-align:center;font-weight:600;font-size:.85rem}
         .status.loading{background:rgba(251,191,36,.15);color:#fde68a;display:block}
         .status.success{background:rgba(34,197,94,.2);color:#86efac;display:block}
         .status.error{background:rgba(239,68,68,.2);color:#fca5a5;display:block}
-        .preview-wrap{overflow-x:auto;margin-top:16px;max-height:400px;overflow-y:auto;border:1px solid rgba(168,85,247,.3);border-radius:8px;display:none}
+        .preview-wrap{overflow:auto;margin-top:16px;max-height:400px;border:1px solid rgba(168,85,247,.3);border-radius:8px;display:none}
         table.preview{border-collapse:collapse;width:100%;font-size:.8rem}
         table.preview td,table.preview th{border:1px solid rgba(168,85,247,.4);padding:6px 8px;min-width:80px;background:rgba(15,15,30,.6)}
         table.preview th{background:rgba(168,85,247,.2);font-weight:700;position:sticky;top:0}
-        table.preview td[contenteditable="true"]:focus{outline:2px solid #22c55e;background:rgba(34,197,94,.1)}
         .toolbar{display:none;gap:10px;margin-top:12px;flex-wrap:wrap}
-        .toolbar button{padding:8px 16px;border-radius:6px;border:1px solid rgba(168,85,247,.4);background:rgba(15,15,30,.6);color:#e0e7ff;cursor:pointer;font-size:.8rem}
-        .toolbar button:hover{background:rgba(168,85,247,.2)}
+        .toolbar button{padding:8px 14px;border-radius:6px;border:1px solid rgba(168,85,247,.4);background:rgba(15,15,30,.6);color:#e0e7ff;cursor:pointer;font-size:.8rem}
         .features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
         .feature-item{background:rgba(34,197,94,.08);border-left:3px solid #22c55e;padding:10px 12px;border-radius:8px;font-size:.75rem;color:#a5b4fc}
         .feature-item strong{color:#e0e7ff;display:block;margin-bottom:3px;font-size:.8rem}
         .info-box{background:rgba(99,102,241,.1);border-left:3px solid #22c55e;padding:12px;border-radius:8px;margin-top:16px;font-size:.75rem;color:#a5b4fc;line-height:1.6}
-        .info-box strong{color:#e0e7ff}
         .how-to-use{margin-top:30px;padding-top:24px;border-top:1px dashed rgba(168,85,247,.3)}
-        .how-to-use h2{text-align:center;font-size:1.2rem;color:#e0e7ff;margin-bottom:20px;font-weight:700}
+        .how-to-use h2{text-align:center;font-size:1.2rem;color:#e0e7ff;margin-bottom:20px}
         .steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-        .step-box{background:rgba(15,15,30,.5);border-radius:10px;padding:20px 14px;text-align:center;border:1px solid rgba(168,85,247,.2);transition:all .3s}
-        .step-box:hover{transform:translateY(-3px);border-color:#22c55e;background:rgba(30,27,75,.8)}
-        .step-icon{width:40px;height:40px;background:rgba(34,197,94,.15);color:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;margin:0 auto 10px}
-        .step-box h3{font-size:.85rem;color:#e0e7ff;margin-bottom:6px;font-weight:600}
+        .step-box{background:rgba(15,15,30,.5);border-radius:10px;padding:20px 14px;text-align:center;border:1px solid rgba(168,85,247,.2)}
+        .step-icon{width:40px;height:40px;background:rgba(34,197,94,.15);color:#22c55e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+        .step-box h3{font-size:.85rem;color:#e0e7ff;margin-bottom:6px}
         .step-box p{font-size:.7rem;color:#a5b4fc;line-height:1.4}
-        @media(max-width:600px){.container{padding:16px}.header-title h1{font-size:1.4rem}.features-grid{grid-template-columns:1fr}.steps-grid{grid-template-columns:1fr}}
+        @media(max-width:600px){.features-grid,.steps-grid{grid-template-columns:1fr}}
     </style>
 </head>
 <body>
-
 <header>
     <a href="index.html" class="back"><i class="fas fa-arrow-left"></i> Back</a>
-    <div class="brand"><i class="fas fa-microchip"></i> Bharat24Tools</div>
+    <div class="brand">Bharat24Tools</div>
 </header>
-
 <div class="container">
     <div class="header-title">
         <h1>📝 Scan PDF to Word</h1>
         <p>OCR table structure preserved — no line breaks, no column overflow. Live preview before export.</p>
     </div>
-
     <div class="upload-zone" id="uploadZone">
         <div class="upload-icon"><i class="fas fa-file-word"></i></div>
         <p><span class="highlight">Click or Drag PDF</span></p>
         <p>Scanned or text-based PDF (max 20MB)</p>
         <input type="file" id="fileInput" accept=".pdf">
     </div>
-
     <button class="primary-btn" id="convertBtn" disabled><i class="fas fa-magic"></i> Extract Structure → Preview</button>
     <div class="status" id="status"></div>
-
     <div class="toolbar" id="toolbar">
         <button id="addRowBtn">+ Add Row</button>
-        <button id="addColBtn
+        <button id="addColBtn">+ Add Column</button>
+        <button id="resetBtn">Reset</button>
+    </div>
+    <div class="preview-wrap" id="previewWrap"><table class="preview" id="previewTable"></table></div>
+    <button class="primary-btn secondary-btn" id="exportBtn"><i class="fas fa-download"></i> Export to Word (.docx)</button>
+    <div class="features-grid">
+        <div class="feature-item"><strong>🤖 OCR Powered</strong><span>Scanned + text PDFs</span></div>
+        <div class="feature-item"><strong>📊 Table Layout</strong><span>No line breaks or overflow</span></div>
+        <div class="feature-item"><strong>✏️ Editable Preview</strong><span>Click any cell to fix</span></div>
+        <div class="feature-item"><strong>🧹 Auto-Cleanup</strong><span>Cleared from memory</span></div>
+    </div>
+    <div class="info-box">
+        <strong>⚠️ Important:</strong> Word export uses a table structure so rows &amp; columns stay aligned. Edit any cell in preview before downloading.
+    </div>
+    <div class="how-to-use">
+        <h2>How to Use</h2>
+        <div class="steps-grid">
+            <div class="step-box"><div class="step-icon"><i class="fas fa-upload"></i></div><h3>1. Upload PDF</h3><p>Select scanned or text PDF.</p></div>
+            <div class="step-box"><div class="step-icon"><i class="fas fa-robot"></i></div><h3>2. Extract</h3><p>Detect rows &amp; columns live.</p></div>
+            <div class="step-box"><div class="step-icon"><i class="fas fa-download"></i></div><h3>3. Export Word</h3><p>Download .docx table.</p></div>
+        </div>
+    </div>
+</div>
+<script>
+(function(){
+const API_URL='https://bharat24tools-api.onrender.com';
+const MAX_SIZE=20*1024*1024;
+let ocrRows=[],currentRows=[],fileName='';
+const dz=document.getElementById('uploadZone'),fi=document.getElementById('fileInput'),btn=document.getElementById('convertBtn'),st=document.getElementById('status'),pw=document.getElementById('previewWrap'),pt=document.getElementById('previewTable'),ex=document.getElementById('exportBtn'),tb=document.getElementById('toolbar');
+function show(t,m){st.className='status '+t;st.textContent=m;st.style.display='block'}
+function hide(){st.style.display='none'}
+dz.onclick=()=>fi.click();
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('active')};
+dz.ondragleave=()=>dz.classList.remove('active');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('active');if(e.dataTransfer.files[0])handle(e.dataTransfer.files[0])};
+fi.onchange=e=>{if(e.target.files[0])handle(e.target.files[0])};
+function handle(f){
+    if(f.type!=='application/pdf')return show('error','Please select a PDF file.');
+    if(f.size>MAX_SIZE)return show('error','File exceeds 20MB.');
+    fileName=f.name.replace(/\.pdf$/i,'');window._f=f;btn.disabled=false;hide();show('loading','File ready. Click Extract.');
+}
+function loadPdfJs(){
+    return new Promise((res,rej)=>{
+        if(window.pdfjsLib)return res(window.pdfjsLib);
+        const c=['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'];
+        let i=0;
+        (function next(){
+            if(i>=c.length)return rej(new Error('PDF library failed to load. Refresh page.'));
+            const s=document.createElement('script');s.src=c[i++];
+            s.onload=()=>{if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc=s.src.replace('pdf.min.js','pdf.worker.min.js');res(window.pdfjsLib)}else next()};
+            s.onerror=next;document.head.appendChild(s);
+        })();
+    });
+}
+btn.onclick=async()=>{
+    if(!window._f)return;btn.disabled=true;show('loading','Analyzing PDF...');
+    try{
+        const pdfjs=await loadPdfJs();
+        let rows=await extractText(window._f,pdfjs);
+        if(!rows.length){show('loading','Scanned PDF detected. Running OCR...');rows=await backendOCR(window._f)}
+        if(!rows.length)throw new Error('No table detected.');
+        ocrRows=rows.map(r=>[...r]);currentRows=rows.map(r=>[...r]);
+        render();pw.style.display='block';tb.style.display='flex';ex.style.display='block';
+        show('success',`Extracted ${rows.length} rows. Edit cells if needed, then export.`);
+    }catch(e){show('error',e.message||'Failed.')}
+    finally{btn.disabled=false}
+};
+async function extractText(file,pdfjs){
+    const buf=await file.arrayBuffer(),pdf=await pdfjs.getDocument({data:buf}).promise;
+    const p1=await pdf.getPage(1),tc=await p1.getTextContent();
+    if(!tc.items.some(i=>i.str&&i.str.trim()))return[];
+    const items=[];
+    for(let p=1;p<=Math.min(pdf.numPages,3);p++){
+        const pg=await pdf.getPage(p),t=await pg.getTextContent();
+        t.items.forEach(i=>{if(i.str&&i.str.trim())items.push({text:i.str.trim(),x:i.transform[4],y:i.transform[5]})});
+    }
+    items.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const rows=[];let row=[],cy=null;
+    for(const it of items){
+        const yk=Math.round(it.y/5)*5;
+        if(cy===null||Math.abs(yk-cy)<=5){row.push(it.text);cy=yk}
+        else{if(row.length)rows.push(row);row=[it.text];cy=yk}
+    }
+    if(row.length)rows.push(row);
+    return rows.length>1?rows:[];
+}
+async function backendOCR(file){
+    const fd=new FormData();fd.append('file',file);
+    for(let a=1;a<=3;a++){
+        try{
+            const c=new AbortController(),tm=setTimeout(()=>c.abort(),300000);
+            const r=await fetch(API_URL+'/pdf-to-word',{method:'POST',body:fd,signal:c.signal});
+            clearTimeout(tm);if(!r.ok)throw new Error('HTTP '+r.status);
+            const d=await r.json();
+            if(d.rows&&Array.isArray(d.rows))return d.rows;
+            if(d.text)return d.text.split('\n').map(l=>l.split(/\s{2,}|\t/));
+            return[];
+        }catch(e){
+            if(a<3){show('loading',`Retry ${a}/3...`);await new Promise(r=>setTimeout(r,5000*a))}
+            else throw new Error('OCR service unavailable.');
+        }
+    }
+}
+function render(){
+    if(!currentRows.length)return;
+    const mc=Math.max(...currentRows.map(r=>r.length));
+    let h='<thead><tr><th>#</th>';
+    for(let c=0;c<mc;c++)h+=`<th>Col ${c+1}</th>`;
+    h+='</tr></thead><tbody>';
+    currentRows.forEach((row,ri)=>{
+        h+=`<tr><td style="background:rgba(168,85,247,.1);font-weight:700">${ri+1}</td>`;
+        for(let c=0;c<mc;c++)h+=`<td contenteditable="true" data-r="${ri}" data-c="${c}">${esc(row[c]||'')}</td>`;
+        h+='</tr>';
+    });
+    h+='</tbody>';pt.innerHTML=h;
+    pt.querySelectorAll('td[contenteditable]').forEach(td=>{
+        td.onblur=()=>{
+            const r=+td.dataset.r,c=+td.dataset.c;
+            if(!currentRows[r])currentRows[r]=[];
+            currentRows[r][c]=td.textContent.trim();
+        };
+    });
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+document.getElementById('addRowBtn').onclick=()=>{const c=currentRows.length?Math.max(...currentRows.map(r=>r.length)):1;currentRows.push(new Array(c).fill(''));render()};
+document.getElementById('addColBtn').onclick=()=>{currentRows.forEach(r=>r.push(''));render()};
+document.getElementById('resetBtn').onclick=()=>{currentRows=ocrRows.map(r=>[...r]);render();show('success','Reset done.')};
+ex.onclick=async()=>{
+    if(!currentRows.length)return;
+    const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType}=docx;
+    const mc=Math.max(...currentRows.map(r=>r.length));
+    const tRows=currentRows.map(row=>new TableRow({
+        children:Array.from({length:mc},(_,c)=>new TableCell({
+            children:[new Paragraph({children:[new TextRun({text:String(row[c]||''),size:20})]})],
+            width:{size:Math.floor(100/mc),type:WidthType.PERCENTAGE}
+        }))
+    }));
+    const doc=new Document({sections:[{children:[new Paragraph({children:[new TextRun({text:fileName||'Document',bold:true,size:28})]}),new Table({rows:tRows,width:{size:100,type:WidthType.PERCENTAGE}})]}]});
+    const blob=await Packer.toBlob(doc);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(fileName||'scan')+'.docx';a.click();URL.revokeObjectURL(a.href);
+    show('success','Word downloaded. Table structure preserved.');
+    setTimeout(()=>{window._f=null;currentRows=[];ocrRows=[];pw.style.display='none';tb.style.display='none';ex.style.display='none'},3000);
+};
+window.onbeforeunload=()=>{window._f=null;currentRows=[];ocrRows=[]};
+})();
+</script>
+</body>
+</html>
